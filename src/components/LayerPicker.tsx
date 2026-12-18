@@ -63,7 +63,7 @@ export function LayerPicker({ selected, onToggle, onClearAll, hiddenDatasetIds =
         </button>
       )}
       {visibleDatasets.length === 0 && (
-        <p className="text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="text-xs text-[var(--ms-muted)]">
           Every dataset is hidden. Re-enable one in &quot;Manage datasets&quot; below to add a layer.
         </p>
       )}
@@ -80,7 +80,7 @@ export function LayerPicker({ selected, onToggle, onClearAll, hiddenDatasetIds =
                 className="flex items-center justify-between gap-1 rounded px-1 py-0.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
               >
                 <span className="flex items-center gap-1.5">
-                  <span aria-hidden className="text-zinc-400">
+                  <span aria-hidden className="text-[var(--ms-muted)]">
                     {isOpen ? "▾" : "▸"}
                   </span>
                   {dataset.label}

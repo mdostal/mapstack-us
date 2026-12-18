@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { AccordionSection } from "@/components/AccordionSection";
 import { LayerPicker } from "@/components/LayerPicker";
@@ -17,7 +16,7 @@ import { InsightsDock } from "@/components/InsightsDock";
 import { MultiLayerMap } from "@/components/MultiLayerMap";
 import { MapLayerControls } from "@/components/MapLayerControls";
 import { CityDetailPanel } from "@/components/CityDetailPanel";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { AppHeader } from "@/components/AppHeader";
 import { YearControl } from "@/components/YearControl";
 import { isSameLayer, type ActiveLayer } from "@/lib/active-layers";
 import { notifySharedViewParamsChanged, useSharedViewParams } from "@/lib/shared-view-params";
@@ -194,40 +193,17 @@ export function PowerUserPanel() {
   }
 
   return (
-    <main id="main-content" className="flex flex-1 flex-col bg-zinc-50 dark:bg-black">
-      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-start justify-between gap-3 px-6 pt-8">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-            Mapstack — Advanced
-          </h1>
-          <p className="mt-1 max-w-xl text-sm text-zinc-600 dark:text-zinc-400">
-            Compare 2+ datasets side by side, city by city — every value labeled with its own
-            methodology. No combined score by default: see{" "}
-            <a
-              href="https://github.com/mdostal/mapstack-us/blob/main/.pHive/epics/power-user-tab/docs/design-discussion.md"
-              target="_blank"
-              rel="noreferrer"
-              className="underline"
-            >
-              why
-            </a>
-            .
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <YearControl active={selected} year={year} onChange={setYear} />
-          <Link href={`/${queryString}`} prefetch={false} className="text-sm font-medium text-zinc-600 underline dark:text-zinc-400">
-            Simple view
-          </Link>
-          <Link href="/sources" prefetch={false} className="text-sm font-medium text-zinc-600 underline dark:text-zinc-400">
-            Sources
-          </Link>
-          <Link href="/about" prefetch={false} className="text-sm font-medium text-zinc-600 underline dark:text-zinc-400">
-            About
-          </Link>
-          <ThemeToggle />
-        </div>
-      </div>
+    <div className="flex flex-1 flex-col bg-[var(--ms-surface)]">
+      <AppHeader
+        title="Mapstack — Advanced"
+        subtitle="Multi-column sortable comparison, threshold filters, formulas, and CSV export across all 512 cities."
+        navItems={[
+          { href: `/${queryString}`, label: "Simple view" },
+          { href: "/sources", label: "Sources" },
+          { href: "/about", label: "About" },
+        ]}
+      />
+      <main id="main-content" className="flex flex-1 flex-col">
 
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-6 md:flex-row">
         <div className="flex flex-col gap-3 overflow-y-auto md:top-6 md:h-[calc(100vh-4.5rem)] md:w-64 md:flex-shrink-0 md:sticky">
@@ -271,7 +247,7 @@ export function PowerUserPanel() {
 
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <div role="tablist" aria-label="View" className="flex gap-1 rounded-md border border-zinc-200 p-0.5 dark:border-zinc-800">
+            <div role="tablist" aria-label="View" className="flex gap-1 rounded-md border border-[var(--ms-border)] bg-[var(--ms-surface-elevated)] p-0.5">
               <button
                 ref={(el) => {
                   viewTabRefs.current[0] = el;
@@ -284,10 +260,10 @@ export function PowerUserPanel() {
                 tabIndex={viewMode === "map" ? 0 : -1}
                 onClick={() => setViewMode("map")}
                 onKeyDown={(e) => handleViewTabKeyDown(e, 0)}
-                className={`rounded px-2 py-1 text-xs font-medium ${
+                className={`min-h-[34px] rounded px-3 py-1 text-xs font-semibold ${
                   viewMode === "map"
-                    ? "bg-zinc-900 text-white dark:bg-zinc-50 dark:text-zinc-900"
-                    : "text-zinc-600 dark:text-zinc-400"
+                    ? "bg-[var(--ms-primary)] text-[var(--ms-primary-ink)]"
+                    : "text-[var(--ms-neutral)]"
                 }`}
               >
                 Map
@@ -304,10 +280,10 @@ export function PowerUserPanel() {
                 tabIndex={viewMode === "table" ? 0 : -1}
                 onClick={() => setViewMode("table")}
                 onKeyDown={(e) => handleViewTabKeyDown(e, 1)}
-                className={`rounded px-2 py-1 text-xs font-medium ${
+                className={`min-h-[34px] rounded px-3 py-1 text-xs font-semibold ${
                   viewMode === "table"
-                    ? "bg-zinc-900 text-white dark:bg-zinc-50 dark:text-zinc-900"
-                    : "text-zinc-600 dark:text-zinc-400"
+                    ? "bg-[var(--ms-primary)] text-[var(--ms-primary-ink)]"
+                    : "text-[var(--ms-neutral)]"
                 }`}
               >
                 Table
@@ -320,12 +296,13 @@ export function PowerUserPanel() {
               isActive={filteredCityIds !== null}
               onFilterChange={setFilteredCityIds}
             />
+            <YearControl active={selected} year={year} onChange={setYear} />
             <span className="flex-1" />
             {viewMode === "table" && (
               <button
                 type="button"
                 onClick={exportCsv}
-                className="rounded border border-zinc-200 px-2 py-1 text-xs font-medium text-zinc-700 dark:border-zinc-700 dark:text-zinc-300"
+                className="rounded border min-h-[38px] border-[var(--ms-border)] bg-[var(--ms-surface-elevated)] px-3 py-1.5 text-xs font-semibold text-[var(--ms-ink)] hover:bg-[var(--ms-surface-subtle)]"
               >
                 Export CSV
               </button>
@@ -356,11 +333,11 @@ export function PowerUserPanel() {
               {selectedCityId ? (
                 <CityDetailPanel cityId={selectedCityId} active={selected} year={year} />
               ) : (
-                <p className="text-xs text-zinc-400 dark:text-zinc-600">
+                <p className="text-xs text-[var(--ms-muted)]">
                   Click a city on the map to see its values here.
                 </p>
               )}
-              <p className="text-xs text-zinc-400 dark:text-zinc-600">
+              <p className="text-xs text-[var(--ms-muted)]">
                 Every real layer renders independently, each its own gradient — no layer&apos;s
                 value is ever combined into another&apos;s by default. Visibility, invert, and
                 opacity above are display-only: they change what the map shows, never the table,
@@ -388,10 +365,17 @@ export function PowerUserPanel() {
              the same selected layers, so this shouldn't disappear when you
              switch views. Explicit operator direction. */}
           <InsightsDock>
-            <InsightsPanel selected={selected} year={year} onSelectCity={setSelectedCityId} />
+            {selected.length === 0 ? (
+              <p className="text-xs leading-relaxed text-[var(--ms-muted)]">
+                Select one or more layers to compute live national min / avg / max and highest &amp; lowest US cities across 512 cities.
+              </p>
+            ) : (
+              <InsightsPanel selected={selected} year={year} onSelectCity={setSelectedCityId} />
+            )}
           </InsightsDock>
         </div>
       </div>
     </main>
+    </div>
   );
 }

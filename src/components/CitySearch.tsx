@@ -13,15 +13,6 @@ interface Props {
   onSelectCity: (cityId: string) => void;
 }
 
-/**
- * Real SQL-backed city search over data.sqlite (scripts/build-sqlite.ts) --
- * the first feature built on the client-side SQLite store, demonstrating
- * search/filter that the plain-JS-array approach didn't offer. Compact
- * toolbar placement ("things you set" live in the toolbar, not the
- * sidebar) -- results render as an absolute dropdown so they don't push
- * the rest of the toolbar around. See
- * .pHive/design/power-user-advanced-layout/brief.md.
- */
 export function CitySearch({ onSelectCity }: Props) {
   const [term, setTerm] = useState("");
   const [matches, setMatches] = useState<CityMatch[]>([]);
@@ -29,9 +20,6 @@ export function CitySearch({ onSelectCity }: Props) {
   const [activeIndex, setActiveIndex] = useState(-1);
   const isSearching = term.trim().length >= 2;
 
-  // Only setState from within the resolved/rejected callbacks, never
-  // synchronously in the effect body -- lint (react-hooks/set-state-in-effect)
-  // flags synchronous setState in an effect as a cascading-render risk.
   useEffect(() => {
     const trimmed = term.trim();
     if (trimmed.length < 2) return;
@@ -61,6 +49,11 @@ export function CitySearch({ onSelectCity }: Props) {
   }, [term]);
 
   function handleKeyDown(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Escape") {
+      setActiveIndex(-1);
+      setTerm("");
+      return;
+    }
     if (matches.length === 0) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
@@ -71,8 +64,6 @@ export function CitySearch({ onSelectCity }: Props) {
     } else if (e.key === "Enter" && activeIndex >= 0) {
       e.preventDefault();
       onSelectCity(matches[activeIndex].id);
-    } else if (e.key === "Escape") {
-      setActiveIndex(-1);
     }
   }
 
@@ -81,56 +72,65 @@ export function CitySearch({ onSelectCity }: Props) {
       <label htmlFor="city-search" className="sr-only">
         Search cities
       </label>
-      <input
-        id="city-search"
-        type="text"
-        value={term}
-        onChange={(e) => setTerm(e.target.value)}
-        onKeyDown={handleKeyDown}
-        placeholder="🔍 Search cities…"
-        className="w-32 rounded border border-zinc-200 bg-transparent px-2 py-1 text-xs dark:border-zinc-700 sm:w-48"
-        role="combobox"
-        aria-expanded={isSearching}
-        aria-controls="city-search-results"
-        aria-activedescendant={activeIndex >= 0 ? `city-search-result-${matches[activeIndex].id}` : undefined}
-      />
+      <div className="relative flex items-center">
+        <svg
+          aria-hidden
+          className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[var(--ms-muted)]"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+        >
+          <circle cx="7" cy="7" r="4.5" />
+          <path d="M10.5 10.5L14 14" strokeLinecap="round" />
+        </svg>
+        <input
+          id="city-search"
+          type="text"
+          value={term}
+          onChange={(e) => setTerm(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder="Search 512 cities…"
+          className="min-h-[38px] w-44 rounded-md border border-[var(--ms-border)] bg-[var(--ms-surface-elevated)] pl-8 pr-7 py-1.5 text-xs text-[var(--ms-ink)] placeholder:text-[var(--ms-muted)] sm:w-56"
+          role="combobox"
+          aria-expanded={isSearching}
+          aria-controls="city-search-results"
+          aria-activedescendant={activeIndex >= 0 ? `city-search-result-${matches[activeIndex].id}` : undefined}
+        />
+        {!term && (
+          <kbd
+            aria-hidden
+            className="pointer-events-none absolute right-2 hidden rounded border border-[var(--ms-border)] bg-[var(--ms-surface-subtle)] px-1 py-0.5 font-mono text-[10px] font-medium text-[var(--ms-muted)] sm:inline-block"
+          >
+            /
+          </kbd>
+        )}
+      </div>
       {isSearching && (
-        <div className="absolute left-0 top-full z-10 mt-1 w-56 rounded-lg border border-zinc-200 bg-zinc-50 p-2 shadow-lg dark:border-zinc-700 dark:bg-black">
+        <div className="absolute left-0 top-full z-20 mt-1 w-64 rounded-lg border border-[var(--ms-border)] bg-[var(--ms-surface-elevated)] p-2 shadow-lg">
           {error ? (
-            <p className="text-xs text-red-600 dark:text-red-400">Search is unavailable right now.</p>
+            <p className="text-xs text-red-700 dark:text-red-400">Search is unavailable right now.</p>
           ) : (
             <ul
               id="city-search-results"
               role="listbox"
-              // A second, real focus-order gap found live during the same
-              // QA-fix pass: this scrollable region (overflow-y-auto, once
-              // results overflow max-h-40) is implicitly keyboard-
-              // focusable in Chromium even with no explicit tabIndex --
-              // opted out here since the text input above already owns
-              // ALL real keyboard navigation for this listbox.
               tabIndex={-1}
-              className="flex max-h-40 flex-col gap-0.5 overflow-y-auto"
+              className="flex max-h-48 flex-col gap-0.5 overflow-y-auto"
             >
               {matches.length === 0 ? (
-                <li className="text-xs text-zinc-500 dark:text-zinc-400">No matches.</li>
+                <li className="px-2 py-1 text-xs text-[var(--ms-muted)]">No matches.</li>
               ) : (
                 matches.map((m, i) => (
                   <li key={m.id} id={`city-search-result-${m.id}`} role="option" aria-selected={i === activeIndex}>
                     <button
                       type="button"
-                      // A real option in a combobox listbox is a leaf node,
-                      // not an independent Tab stop -- a gap found live by
-                      // this project's own QA sweep: keyboard navigation
-                      // through these results already works entirely via
-                      // the text input's own ArrowUp/ArrowDown/Enter
-                      // handling above, so this nested button previously
-                      // added an extra, non-canonical Tab stop per visible
-                      // result. Still fully mouse-clickable.
                       tabIndex={-1}
                       onClick={() => onSelectCity(m.id)}
                       onMouseEnter={() => setActiveIndex(i)}
-                      className={`w-full rounded px-1.5 py-1 text-left text-xs text-zinc-700 dark:text-zinc-300 ${
-                        i === activeIndex ? "bg-zinc-100 dark:bg-zinc-800" : "hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                      className={`min-h-[34px] w-full rounded px-2 py-1 text-left text-xs font-medium text-[var(--ms-ink)] ${
+                        i === activeIndex
+                          ? "bg-[var(--ms-primary-soft)] text-[var(--ms-primary)]"
+                          : "hover:bg-[var(--ms-surface-subtle)]"
                       }`}
                     >
                       {m.city}, {m.state}

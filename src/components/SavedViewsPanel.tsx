@@ -72,7 +72,7 @@ export function SavedViewsPanel({ currentSelections, currentSortKeys, onRestore 
               setNaming(false);
               setName("");
             }}
-            className="text-xs text-zinc-500 dark:text-zinc-400"
+            className="text-xs text-[var(--ms-muted)]"
           >
             Cancel
           </button>
@@ -90,7 +90,7 @@ export function SavedViewsPanel({ currentSelections, currentSortKeys, onRestore 
       )}
 
       {views.length === 0 ? (
-        <p className="text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="text-xs text-[var(--ms-muted)]">
           No saved views yet. Select layers above, then Save current view to keep them.
         </p>
       ) : (

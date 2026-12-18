@@ -11,17 +11,11 @@ interface Props {
   cityId: string | null;
   active: ActiveLayer[];
   year: number | null;
-  /** When provided, shows a "+ Compare" button (hidden once this city is
-   * already in the comparison set, or the set is at its cap) that adds this
-   * city to a side-by-side comparison -- see CityComparisonPanel.tsx. */
   onAddToComparison?: (cityId: string) => void;
   isInComparison?: boolean;
   comparisonAtCap?: boolean;
 }
 
-/** Full detail for every active layer at the selected city -- generalizes
- * allergy-locator's StateDetailPanel, which lists every active allergen
- * unabbreviated rather than just the one the map's color happens to show. */
 export function CityDetailPanel({ cityId, active, year, onAddToComparison, isInComparison, comparisonAtCap }: Props) {
   if (!cityId) return null;
   const city = CITY_BY_ID.get(cityId);
@@ -30,30 +24,43 @@ export function CityDetailPanel({ cityId, active, year, onAddToComparison, isInC
   const context: DatasetTimeContext | undefined = year !== null ? { year } : undefined;
 
   return (
-    <div data-testid="city-detail" className="rounded-lg border border-zinc-200 p-3 text-sm dark:border-zinc-800">
-      <div className="flex items-center justify-between gap-2">
-        <p className="font-semibold text-zinc-900 dark:text-zinc-50">
-          {city.city}, {city.state}
-        </p>
+    <div
+      data-testid="city-detail"
+      className="rounded-lg border border-[var(--ms-border)] bg-[var(--ms-surface-elevated)] p-3.5 text-sm shadow-xs"
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <p className="font-semibold text-[var(--ms-ink)]">
+            {city.city}, {city.state}
+          </p>
+          <p className="mt-0.5 text-[11px] text-[var(--ms-muted)] tabular-nums">
+            Pop {city.pop.toLocaleString()} · Elev {city.elevation_ft.toLocaleString()} ft · {city.koppen}
+          </p>
+        </div>
         {onAddToComparison && !isInComparison && (
           <button
             type="button"
             onClick={() => onAddToComparison(cityId)}
             disabled={comparisonAtCap}
             title={comparisonAtCap ? "Comparison is full -- remove a city first" : "Add to comparison"}
-            className="shrink-0 text-xs font-medium text-zinc-500 underline hover:text-zinc-700 disabled:cursor-not-allowed disabled:opacity-40 disabled:no-underline dark:text-zinc-400 dark:hover:text-zinc-200"
+            className="min-h-[32px] shrink-0 rounded-md border border-[var(--ms-border)] bg-[var(--ms-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--ms-primary)] transition-colors hover:bg-[var(--ms-primary-soft)] disabled:cursor-not-allowed disabled:opacity-45"
           >
             + Compare
           </button>
         )}
         {isInComparison && (
-          <span className="shrink-0 text-xs font-medium text-zinc-400 dark:text-zinc-500">In comparison</span>
+          <span className="shrink-0 rounded-full bg-[var(--ms-primary-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--ms-primary)]">
+            In comparison
+          </span>
         )}
       </div>
+
       {active.length === 0 ? (
-        <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">No layers active.</p>
+        <p className="mt-2.5 text-xs leading-relaxed text-[var(--ms-muted)]">
+          No layers active. Add a layer or pick a starter stack to inspect scores for {city.city}.
+        </p>
       ) : (
-        <ul className="mt-2 flex flex-col gap-1.5">
+        <ul className="mt-3 flex flex-col gap-2 border-t border-[var(--ms-border)] pt-2.5">
           {active.map((item, index) => {
             const resolved = resolveActiveLayer(item);
             if (!resolved) return null;
@@ -66,12 +73,12 @@ export function CityDetailPanel({ cityId, active, year, onAddToComparison, isInC
                 className="flex items-start gap-2 text-xs"
               >
                 <span
-                  className="mt-0.5 h-2 w-2 shrink-0 rounded-full"
+                  className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full"
                   style={{ backgroundColor: color }}
                   aria-hidden
                 />
-                <span className="text-zinc-600 dark:text-zinc-300">
-                  <span className="font-medium text-zinc-800 dark:text-zinc-100">
+                <span className="text-[var(--ms-neutral)] tabular-nums">
+                  <span className="font-semibold text-[var(--ms-ink)]">
                     {resolved.dataset.label}: {resolved.layer.label}
                   </span>{" "}
                   — {result ? result.detail : "No data for this layer."}

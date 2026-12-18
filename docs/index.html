@@ -1,397 +1,1885 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Mapstack — one US map engine, any dataset as a layer</title>
-<meta name="description" content="An open-source, dataset-agnostic US map engine. 41 real, free, keyless datasets across the full 512-city US spine -- stack any of them as layers, add your own with one small interface."/>
-<link rel="icon" href="assets/favicon.ico" sizes="any"/>
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg"/>
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
-<link rel="canonical" href="https://mdostal.github.io/mapstack-us/"/>
-<meta property="og:title" content="Mapstack — one US map engine, any dataset as a layer"/>
-<meta property="og:description" content="41 real, free, keyless datasets across the full 512-city US spine. Pick a dataset, pick a layer, click a city."/>
-<meta property="og:url" content="https://mdostal.github.io/mapstack-us/"/>
-<meta property="og:image" content="https://mdostal.github.io/mapstack-us/assets/screenshot-hero.jpg"/>
-<meta property="og:image:width" content="1400"/>
-<meta property="og:image:height" content="900"/>
-<meta property="og:image:alt" content="Mapstack showing two stacked real-data layers on a US map, with legends, a year control, and a sourced city detail panel."/>
-<meta property="og:type" content="website"/>
-<meta property="og:site_name" content="Mapstack"/>
-<meta name="twitter:card" content="summary_large_image"/>
-<meta name="twitter:title" content="Mapstack — one US map engine, any dataset as a layer"/>
-<meta name="twitter:description" content="41 real, free, keyless datasets across the full 512-city US spine. Pick a dataset, pick a layer, click a city."/>
-<meta name="twitter:image" content="https://mdostal.github.io/mapstack-us/assets/screenshot-hero.jpg"/>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
-<style>
-:root{
-  --bg:#070B14;
-  --deck:#0E1526;
-  --layer1:#6366F1;
-  --layer2:#38BDF8;
-  --layer3:#2DD4BF;
-  --glass:rgba(255,255,255,0.05);
-  --glass-border:rgba(255,255,255,0.10);
-  --txt:#EEF2F8;
-  --txt-2:#9AA7BD;
-  --txt-faint:#576078;
-  --maxw:1080px;
-  --ease:cubic-bezier(.22,.61,.36,1);
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{
-  background:
-    radial-gradient(ellipse 900px 500px at 85% -10%, rgba(99,102,241,0.18), transparent),
-    radial-gradient(ellipse 700px 500px at 0% 30%, rgba(45,212,191,0.10), transparent),
-    var(--bg);
-  color:var(--txt-2);
-  font-family:'Inter',system-ui,sans-serif;
-  line-height:1.65;
-  -webkit-font-smoothing:antialiased;
-}
-h1,h2,h3,.display{font-family:'Space Grotesk',sans-serif;color:var(--txt);letter-spacing:-.01em;line-height:1.15}
-a{color:var(--layer2);text-decoration:none}
-a:hover{text-decoration:underline}
-.mono{font-family:'JetBrains Mono',monospace}
-.eyebrow{
-  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;
-  letter-spacing:.14em;text-transform:uppercase;color:var(--layer3);
-  display:block;margin-bottom:14px;
-}
-.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
-section{position:relative;padding:88px 0}
-section:first-of-type{padding-top:56px}
-.gradient-rule{height:2px;background:linear-gradient(90deg, var(--layer1), var(--layer2), var(--layer3));border-radius:2px;opacity:.6}
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MapStack US — Stack 41 public US datasets on one map</title>
+  <meta name="description" content="Open-source US map-layer explorer. Pick from 41 real public datasets, overlay them with independent opacity and invert controls, and compare 512 cities locally." />
+  <link rel="icon" href="assets/favicon.ico" sizes="any" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <script>
+    (function() {
+      try {
+        var saved = localStorage.getItem('mapstack-pages-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    /* MapStack US Brand Tokens (.pHive/brand/tokens.json)
+       Light-first tokens + automatic dark via prefers-color-scheme + explicit [data-theme] override.
+       Every text/surface pair >= 4.5:1 WCAG AA (most >= 7:1). */
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #edf1f6;
+      --ink: #0f172a;
+      --neutral: #334155;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --primary: #1e3a5f;
+      --primary-hover: #152b47;
+      --primary-soft: #e6eef7;
+      --primary-ink: #ffffff;
+      --secondary: #b44c12;
+      --secondary-soft: #fef3e8;
+      --secondary-ink: #7c2d12;
+      --secondary-btn-ink: #ffffff;
+      --code-bg: #0f172a;
+      --code-ink: #f8fafc;
+      --code-muted: #cbd5e1;
+      --code-accent: #7dd3fc;
+      --code-warm: #fcd34d;
+      --map-land: #e2e8f0;
+      --map-stroke: #64748b;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      color-scheme: light;
+    }
 
-/* ============ nav ============ */
-.nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  background:rgba(7,11,20,0.72);border-bottom:1px solid var(--glass-border)}
-.nav .wrap{display:flex;align-items:center;justify-content:space-between;padding:14px 24px}
-.nav .brand{font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--txt);font-size:1rem;display:flex;align-items:center;gap:9px}
-.nav .brand .dot{width:9px;height:9px;border-radius:3px;background:linear-gradient(135deg, var(--layer2), var(--layer1))}
-.nav .links{display:flex;align-items:center;gap:26px}
-.nav .links a.navlink{color:var(--txt-2);font-size:.88rem;font-weight:500}
-.nav .links a.navlink:hover{color:var(--txt);text-decoration:none}
-.nav .btn{padding:9px 18px;font-size:.85rem}
-@media (max-width:640px){.nav .links a.navlink{display:none}}
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b1120;
+        --surface: #111a2e;
+        --surface-subtle: #18253e;
+        --ink: #f8fafc;
+        --neutral: #cbd5e1;
+        --muted: #94a3b8;
+        --border: #334663;
+        --border-strong: #4a6389;
+        --primary: #7dd3fc;
+        --primary-hover: #bae6fd;
+        --primary-soft: #132642;
+        --primary-ink: #081221;
+        --secondary: #f59e0b;
+        --secondary-soft: #312109;
+        --secondary-ink: #fde68a;
+        --secondary-btn-ink: #081221;
+        --code-bg: #060b16;
+        --code-ink: #f8fafc;
+        --code-muted: #cbd5e1;
+        --code-accent: #7dd3fc;
+        --code-warm: #fcd34d;
+        --map-land: #162238;
+        --map-stroke: #64748b;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+        color-scheme: dark;
+      }
+    }
 
-/* ============ hero ============ */
-.hero{padding-top:80px;text-align:center}
-.hero h1{font-size:clamp(2.2rem,5.5vw,3.6rem);max-width:820px;margin:0 auto 20px}
-.hero .sub{font-size:1.15rem;max-width:640px;margin:0 auto 32px;color:var(--txt-2)}
-.cta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:56px}
-.btn{
-  font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.95rem;
-  padding:13px 26px;border-radius:10px;transition:transform .15s var(--ease);
-  display:inline-flex;align-items:center;gap:8px;
-}
-.btn:hover{transform:translateY(-2px);text-decoration:none}
-.btn-primary{background:linear-gradient(135deg, var(--layer2), var(--layer1));color:#050810;box-shadow:0 8px 24px -8px rgba(56,189,248,.5)}
-.btn-secondary{background:var(--glass);border:1px solid var(--glass-border);color:var(--txt)}
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111a2e;
+      --surface-subtle: #18253e;
+      --ink: #f8fafc;
+      --neutral: #cbd5e1;
+      --muted: #94a3b8;
+      --border: #334663;
+      --border-strong: #4a6389;
+      --primary: #7dd3fc;
+      --primary-hover: #bae6fd;
+      --primary-soft: #132642;
+      --primary-ink: #081221;
+      --secondary: #f59e0b;
+      --secondary-soft: #312109;
+      --secondary-ink: #fde68a;
+      --secondary-btn-ink: #081221;
+      --code-bg: #060b16;
+      --code-ink: #f8fafc;
+      --code-muted: #cbd5e1;
+      --code-accent: #7dd3fc;
+      --code-warm: #fcd34d;
+      --map-land: #162238;
+      --map-stroke: #64748b;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+      color-scheme: dark;
+    }
 
-/* screenshot frame */
-.screenshot-frame{
-  max-width:900px;margin:0 auto;border-radius:16px;overflow:hidden;
-  background:var(--deck);border:1px solid var(--glass-border);
-  box-shadow:0 30px 80px -30px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.02);
-  text-align:left;
-}
-.screenshot-frame .chrome{display:flex;align-items:center;gap:6px;padding:11px 16px;border-bottom:1px solid var(--glass-border)}
-.screenshot-frame .chrome span{width:9px;height:9px;border-radius:50%;background:var(--txt-faint);opacity:.6}
-.screenshot-frame .chrome .url{
-  margin-left:10px;font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--txt-faint);
-  background:rgba(255,255,255,.04);border-radius:6px;padding:3px 10px;white-space:nowrap;flex-shrink:0;
-}
-.screenshot-frame img{display:block;width:100%;height:auto}
-.hero-caption{max-width:640px;margin:18px auto 0;font-size:.85rem;color:var(--txt-faint)}
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Geist", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    code, pre, .mono {
+      font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    a {
+      color: var(--primary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    a:hover { opacity: 0.85; }
+    :focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
 
-/* ============ cards ============ */
-.grid{display:grid;gap:20px}
-.grid-2{grid-template-columns:repeat(2,1fr)}
-.grid-3{grid-template-columns:repeat(3,1fr)}
-@media (max-width:760px){.grid-2,.grid-3{grid-template-columns:1fr}}
-.card{background:var(--glass);border:1px solid var(--glass-border);border-radius:14px;padding:26px}
-.card h3{font-size:1.05rem;margin-bottom:10px}
-.card p{font-size:.92rem;color:var(--txt-2)}
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      z-index: 100;
+      background: var(--primary);
+      color: var(--primary-ink);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      left: 12px;
+      top: 12px;
+    }
 
-/* ============ code block ============ */
-pre{
-  background:#050810;border:1px solid var(--glass-border);border-radius:12px;padding:20px 22px;
-  overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.6;color:#C7D2E8;
-  margin:24px 0;
-}
-pre .kw{color:var(--layer2)}
-pre .str{color:var(--layer3)}
-pre .com{color:var(--txt-faint)}
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
 
-.pill{
-  display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:500;
-  padding:3px 9px;border-radius:99px;letter-spacing:.04em;margin-left:8px;
-}
-.pill-live{background:rgba(45,212,191,.15);color:var(--layer3);border:1px solid rgba(45,212,191,.3)}
-.pill-next{background:rgba(99,102,241,.15);color:var(--layer1);border:1px solid rgba(99,102,241,.3)}
+    /* Sticky Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 64px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      min-height: 44px;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .nav-links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--neutral);
+      text-decoration: none;
+    }
+    .nav-links a:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+      text-decoration: underline;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .theme-btn, .menu-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .theme-btn:hover, .menu-btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+    .menu-btn { display: none; }
+    .mobile-drawer {
+      display: none;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 12px 20px 16px;
+    }
+    .mobile-drawer.open { display: block; }
+    .mobile-drawer a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 8px;
+      color: var(--ink);
+      font-weight: 500;
+      text-decoration: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .mobile-drawer a:last-child { border-bottom: none; }
 
-/* full source list -- every dataset, every real source, named */
-.source-list{
-  display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:28px;
-  border-top:1px solid var(--glass-border);padding-top:28px;
-}
-@media (max-width:760px){.source-list{grid-template-columns:1fr}}
-.source-row{
-  display:flex;justify-content:space-between;align-items:baseline;gap:14px;
-  padding:11px 14px;background:var(--glass);border:1px solid var(--glass-border);border-radius:8px;
-}
-.source-row .ds-label{font-size:.85rem;color:var(--txt);font-weight:600;white-space:nowrap}
-.source-row .ds-src{font-size:.78rem;text-align:right}
-.source-note{font-size:.85rem;color:var(--txt-faint);margin-top:20px}
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 9px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-ink);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      opacity: 1;
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+      opacity: 1;
+    }
+    .btn-sm {
+      min-height: 38px;
+      padding: 0 12px;
+      font-size: 0.8125rem;
+    }
 
-/* ============ lineage ============ */
-.lineage{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center;margin:32px 0}
-.lineage .node{background:var(--glass);border:1px solid var(--glass-border);border-radius:12px;padding:18px 22px;text-align:center;min-width:180px}
-.lineage .node .tag{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--txt-faint);text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:6px}
-.lineage .node .name{font-family:'Space Grotesk',sans-serif;color:var(--txt);font-weight:600}
-.lineage .arrow{color:var(--txt-faint);font-size:1.4rem}
+    /* Sections */
+    section {
+      padding: 56px 0;
+    }
+    section.alt {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--secondary);
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(2rem, 4.2vw, 3rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      max-width: 18ch;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.5rem, 2.8vw, 2rem);
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+    h3 {
+      margin: 0 0 8px;
+      font-size: 1.0625rem;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .lead {
+      margin: 0 0 24px;
+      font-size: 1.0625rem;
+      color: var(--neutral);
+      max-width: 62ch;
+    }
+    .prose {
+      color: var(--neutral);
+      max-width: 68ch;
+      margin: 0 0 16px;
+    }
 
-/* ============ roadmap ============ */
-.roadmap{display:flex;flex-direction:column;gap:14px}
-.roadmap .item{display:flex;align-items:baseline;gap:14px;padding:14px 18px;background:var(--glass);border:1px solid var(--glass-border);border-radius:10px}
-.roadmap .item .n{font-family:'JetBrains Mono',monospace;color:var(--txt-faint);font-size:.85rem;min-width:20px}
-.roadmap .item .n.done{color:var(--layer3)}
-.roadmap .item .t{color:var(--txt);font-weight:600;font-family:'Space Grotesk',sans-serif}
+    /* Hero */
+    .hero {
+      padding: 44px 0 56px;
+    }
+    .hero-top {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: end;
+      margin-bottom: 28px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-val {
+      display: block;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+    .stat-lbl {
+      display: block;
+      font-size: 0.8125rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
 
-footer{padding:56px 0 80px;text-align:center;color:var(--txt-faint);font-size:.85rem}
-footer a{color:var(--txt-2)}
-</style>
+    /* Interactive Demo Card */
+    .demo-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .demo-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8125rem;
+    }
+    .demo-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .demo-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+    .demo-url {
+      font-family: "Geist Mono", monospace;
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+    .demo-body {
+      display: grid;
+      grid-template-columns: 356px 1fr;
+    }
+    .demo-controls {
+      border-right: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--bg);
+    }
+    .demo-controls-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .demo-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .preset-btn {
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preset-btn:hover { background: var(--surface-subtle); border-color: var(--border-strong); }
+    .preset-btn[aria-pressed="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-ink);
+    }
+    .layer-stack {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .layer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      transition: transform 180ms ease, border-color 150ms ease, opacity 150ms ease;
+    }
+    .layer-card.inverted {
+      border-color: var(--secondary);
+      background: color-mix(in srgb, var(--secondary-soft) 55%, var(--surface));
+    }
+    .layer-card.dimmed { opacity: 0.58; }
+    .layer-card.reordered {
+      animation: demo-pulse 240ms ease;
+    }
+    @keyframes demo-pulse {
+      0% { transform: scale(1.015); }
+      100% { transform: scale(1); }
+    }
+    .layer-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .layer-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .layer-btns {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .mini-btn {
+      min-width: 34px;
+      min-height: 36px;
+      padding: 0 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .mini-btn:hover:not(:disabled) { background: var(--surface-subtle); }
+    .mini-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .mini-btn[aria-pressed="true"].invert-btn {
+      background: var(--secondary);
+      border-color: var(--secondary);
+      color: var(--secondary-btn-ink);
+    }
+    .layer-row-bot {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+    .layer-row-bot input[type="range"] {
+      flex: 1;
+      min-width: 72px;
+      accent-color: var(--primary);
+    }
+    .layer-row-bot .pct {
+      min-width: 36px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .demo-stage {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .demo-map-wrap {
+      position: relative;
+      aspect-ratio: 8 / 5;
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .demo-map-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .demo-city-readout {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.8125rem;
+    }
+    .city-scores {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    .chip-swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 0.625rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .score-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+    .demo-legends {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+    }
+    .legend-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.8125rem;
+    }
+    .legend-bar {
+      height: 10px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .legend-ends {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.8125rem;
+    }
+
+    /* Tabs (Capabilities & Quickstart) */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 20px 0 18px;
+    }
+    .tab-btn {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--neutral);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-ink);
+    }
+    .tab-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .tab-panel[hidden] { display: none; }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .feature-box {
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .feature-box p {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--neutral);
+    }
+
+    /* Architecture SVG & Trust */
+    .arch-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 20px;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .trust-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .trust-item {
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.8125rem;
+    }
+    .trust-item strong {
+      display: block;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .trust-item span { color: var(--muted); }
+
+    /* Code blocks */
+    .code-wrap {
+      position: relative;
+      border-radius: 12px;
+      background: var(--code-bg);
+      color: var(--code-ink);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+      font-size: 0.8125rem;
+      color: var(--code-muted);
+    }
+    .copy-btn {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: transparent;
+      color: var(--code-ink);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.1); }
+    pre {
+      margin: 0;
+      padding: 16px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: var(--code-ink);
+    }
+    .c-com { color: var(--code-muted); }
+    .c-key { color: var(--code-accent); }
+    .c-str { color: var(--code-warm); }
+    .scroll-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 6px;
+      display: none;
+    }
+
+    /* Sources Directory */
+    .sources-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 20px 0 14px;
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pill-btn {
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--neutral);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-btn[aria-pressed="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-ink);
+    }
+    .source-search {
+      min-height: 42px;
+      width: 260px;
+      max-width: 100%;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.875rem;
+    }
+    .source-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .source-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .source-row.source-extra { display: none; }
+    .source-list.expanded .source-row.source-extra { display: flex; }
+    .source-row[hidden] { display: none !important; }
+    .ds-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ds-label {
+      font-weight: 600;
+      color: var(--ink);
+      font-size: 0.9rem;
+    }
+    .ds-tag {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--muted);
+    }
+    .ds-src {
+      font-size: 0.84rem;
+      color: var(--neutral);
+    }
+    .ds-src a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      font-weight: 600;
+    }
+    .src-note { color: var(--muted); }
+    .expand-wrap {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Roadmap */
+    .roadmap-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .road-item {
+      display: flex;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .road-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      background: var(--secondary-soft);
+      color: var(--secondary-ink);
+    }
+    .road-badge.done {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .road-title {
+      display: block;
+      font-weight: 600;
+      color: var(--ink);
+      font-size: 0.9375rem;
+      margin-bottom: 2px;
+    }
+    .road-desc {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--neutral);
+    }
+
+    /* Footer */
+    footer {
+      padding: 36px 0 48px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 16px;
+    }
+    .footer-links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .hero-top { grid-template-columns: 1fr; }
+      .demo-body { grid-template-columns: 1fr; }
+      .demo-controls { border-right: none; border-bottom: 1px solid var(--border); }
+      .feature-grid { grid-template-columns: 1fr; }
+      .trust-strip { grid-template-columns: repeat(2, 1fr); }
+      .roadmap-list { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .nav-links { display: none; }
+      .menu-btn { display: inline-flex; }
+      .header-cta { padding: 0 11px; font-size: 0.8125rem; min-height: 44px; white-space: nowrap; }
+      .theme-btn { padding: 0 9px; }
+      .theme-prefix { display: none; }
+      .brand-name-full { font-size: 0.95rem; }
+      .mini-btn { min-height: 44px; min-width: 40px; }
+      .preset-btn { min-height: 44px; }
+      .hero-stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .stat-card { padding: 10px 12px; }
+      .stat-val { font-size: 1.25rem; }
+      pre { white-space: pre-wrap; word-break: break-word; }
+      section { padding: 40px 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
 
-<nav class="nav">
-  <div class="wrap">
-    <span class="brand"><span class="dot"></span>Mapstack</span>
-    <div class="links">
-      <a class="navlink" href="#datasets">Datasets</a>
-      <a class="navlink" href="#beyond">Beyond the map</a>
-      <a class="navlink" href="#roadmap">Roadmap</a>
-      <a class="navlink" href="https://github.com/mdostal/mapstack-us" target="_blank" rel="noreferrer">GitHub</a>
-      <a class="btn btn-primary" href="https://tools.mdostal.com/mapstack" target="_blank" rel="noreferrer">Open the map →</a>
-    </div>
-  </div>
-</nav>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="#top" class="brand">
+        <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#1E3A5F" />
+          <path d="M10 21.5H18L24.8 14L32 21L39.2 14L46 21.5H54" stroke="#F8FAFC" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M10 35.5H18L24.8 28L32 35L39.2 28L46 35.5H54" stroke="#F59E0B" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M10 49.5H18L24.8 42L32 49L39.2 42L46 49.5H54" stroke="#7DD3FC" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span class="brand-name-full">MapStack US</span>
+      </a>
 
-<section class="hero">
-  <div class="wrap">
-    <span class="eyebrow">Open source · MIT · $0 to run</span>
-    <h1>One US map engine. Any dataset, as a layer.</h1>
-    <p class="sub">41 real, free, keyless datasets across the full 512-city US spine. Add any of them as a layer, stack as many as you want, click a city — the same rendering pipeline drives every one of them, because every dataset speaks one small, shared interface. No dataset-specific map code, ever.</p>
-    <div class="cta-row">
-      <a class="btn btn-primary" href="https://tools.mdostal.com/mapstack" target="_blank" rel="noreferrer">Open the map →</a>
-      <a class="btn btn-secondary" href="https://github.com/mdostal/mapstack-us" target="_blank" rel="noreferrer">View source on GitHub</a>
-    </div>
-    <div class="screenshot-frame">
-      <div class="chrome"><span></span><span></span><span></span><span class="url">tools.mdostal.com/mapstack</span></div>
-      <img src="assets/screenshot-hero.jpg" alt="Mapstack showing Austin, TX with two stacked layers active -- allergy severity and violent crime -- each with its own legend, year control, and a city detail panel citing its real source." width="1400" height="900"/>
-    </div>
-    <p class="hero-caption">Two real datasets stacked on one map -- allergy severity and FBI violent-crime rates -- each with its own legend, year control, and a sourced detail line. Live at the link above.</p>
-  </div>
-</section>
+      <nav class="nav-links" aria-label="Section navigation">
+        <a href="#preview">Interactive preview</a>
+        <a href="#capabilities">Capabilities</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#quickstart">Quickstart</a>
+        <a href="#sources">Sources (41)</a>
+        <a href="#roadmap">Roadmap</a>
+      </nav>
 
-<section>
-  <div class="wrap">
-    <span class="eyebrow">Origin</span>
-    <h2>Born from a real product, not designed on a whiteboard</h2>
-    <p><a href="https://mdostal.github.io/allergy-locator/" target="_blank" rel="noreferrer">Allergy Locator</a> shipped first: a full, validated US allergy-severity map with real ground-truth data, county-level gradients, and day-by-day forecasting. Once a <em>second</em> real dataset (healthcare access — nearest hospital by drive time) got built the same way inside that project, the shared shape between the two became clear enough to actually generalize — rather than guessing at an abstraction from a single case.</p>
-    <div class="lineage">
-      <div class="node">
-        <span class="tag">Predecessor</span>
-        <span class="name">Allergy Locator</span>
-      </div>
-      <span class="arrow">→</span>
-      <div class="node">
-        <span class="tag">This repo</span>
-        <span class="name">Mapstack</span>
+      <div class="header-actions">
+        <button type="button" id="theme-toggle" class="theme-btn" aria-label="Switch color theme">
+          <span class="theme-prefix">Theme:&nbsp;</span><span id="theme-label">Auto</span>
+        </button>
+        <a class="btn btn-primary btn-sm header-cta" href="https://tools.mdostal.com/mapstack" target="_blank" rel="noreferrer">
+          Open app →
+        </a>
+        <button type="button" id="menu-toggle" class="menu-btn" aria-expanded="false" aria-controls="mobile-nav" aria-label="Toggle section menu">
+          Menu
+        </button>
       </div>
     </div>
-    <p style="text-align:center">The full reasoning behind the split lives in <a href="https://mdostal.github.io/allergy-locator/" target="_blank" rel="noreferrer">Allergy Locator's own writeup</a>.</p>
-  </div>
-</section>
+    <nav id="mobile-nav" class="mobile-drawer" aria-label="Mobile section navigation">
+      <a href="#preview">Interactive preview</a>
+      <a href="#capabilities">Capabilities</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#quickstart">Quickstart &amp; MCP</a>
+      <a href="#sources">Sources (41 datasets)</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="https://tools.mdostal.com/mapstack" target="_blank" rel="noreferrer">Open the live app →</a>
+    </nav>
+  </header>
 
-<section id="interface">
-  <div class="wrap">
-    <span class="eyebrow">The interface</span>
-    <h2>Add a dataset by implementing one small contract</h2>
-    <p>Every dataset — no matter how different its underlying data looks — implements the exact same shape: a fixed list of layers, an optional list of real years it has history for, and a lookup that returns a 0–100 value on a shared "higher = more concerning" scale, plus a one-line human-readable detail.</p>
-    <pre><span class="com">// lib/datasets/types.ts</span>
-<span class="kw">interface</span> Dataset {
-  id: <span class="kw">string</span>;
-  label: <span class="kw">string</span>;
-  layers: DatasetLayer[];
-  supportsTime: <span class="kw">boolean</span>;
-  availableYears?: <span class="kw">number</span>[];  <span class="com">// real years only, e.g. crime's [2020..2024]</span>
-  getValue(cityId, layerId, context?): {
-    value: <span class="kw">number</span>;   <span class="com">// 0-100, higher = more concerning</span>
-    detail: <span class="kw">string</span>;  <span class="com">// "72/100, high" or "Bellevue Hospital, 4 min"</span>
-  } | <span class="kw">null</span>;         <span class="com">// null = a real gap, never a fabricated value</span>
-}</pre>
-    <p>That's it. Implement <code class="mono">getValue</code>, register the dataset once, and the exact same <code class="mono">MultiLayerMap</code>/<code class="mono">AddLayerPanel</code> components render it — continuous gradient, click-to-select detail panel, legend, a year control if it has real history, all of it — with zero new rendering code. Any number of layers from any number of datasets can be active on the map at once, each stacked as its own gradient (Allergy Locator's proven stacked-opacity pattern, generalized across datasets instead of just allergens).</p>
-  </div>
-</section>
+  <main id="main-content">
+    <section id="top" class="hero">
+      <div class="wrap">
+        <div class="hero-top">
+          <div>
+            <span class="eyebrow">Open-source US cartographic explorer</span>
+            <h1>Stack 41 public US datasets on one map.</h1>
+            <p class="lead">
+              Scouting a move or comparing US metros? Overlay 512 cities across cost of living, climate hazards, health, safety, and transit — with independent layer opacity, scale inversion, and zero black-box composite scores.
+            </p>
+            <div class="cta-row">
+              <a class="btn btn-primary" href="https://tools.mdostal.com/mapstack" target="_blank" rel="noreferrer">
+                Open the app →
+              </a>
+              <a class="btn btn-secondary" href="https://github.com/mdostal/mapstack-us" target="_blank" rel="noreferrer">
+                Get the code on GitHub
+              </a>
+              <a class="btn btn-secondary" href="https://tools.mdostal.com/mapstack/advanced" target="_blank" rel="noreferrer">
+                Open sortable table
+              </a>
+            </div>
+          </div>
 
-<section id="datasets">
-  <div class="wrap">
-    <span class="eyebrow">What's real today</span>
-    <h2>Forty-one genuinely different real implementations</h2>
-    <p style="margin-bottom:24px">All free, all keyless, across the full 512-city spine — every one of them ships its own methodology doc naming its real sourcing and honest gaps. A few that show the sourcing rigor best:</p>
-    <div class="grid grid-3">
-      <div class="card">
-        <h3>Allergy severity <span class="pill pill-live">live</span></h3>
-        <p>Ported from Allergy Locator's own validated grass ground-truth (MAE 2.3) plus 28 modeled allergens.</p>
+          <div class="hero-stats" aria-label="Key dataset coverage">
+            <div class="stat-card">
+              <span class="stat-val">41</span>
+              <span class="stat-lbl">Public US datasets</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-val">512</span>
+              <span class="stat-lbl">Cities on one spine</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-val">100%</span>
+              <span class="stat-lbl">Client-side SQLite</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Multi-Layer US Map Preview -->
+        <div id="preview" class="demo-shell" aria-label="Interactive multi-layer map preview">
+          <div class="demo-bar">
+            <div class="demo-bar-left">
+              <span class="demo-pill">Interactive preview</span>
+              <span>Try reordering, inverting, or adjusting opacity below</span>
+            </div>
+            <span class="demo-url">tools.mdostal.com/mapstack</span>
+          </div>
+
+          <div class="demo-body">
+            <div class="demo-controls">
+              <div class="demo-controls-head">
+                <span>Sample layer stack</span>
+                <span>Illustrative preview</span>
+              </div>
+              <div class="demo-presets" role="group" aria-label="Sample overlay presets">
+                <button type="button" class="preset-btn" data-preset="relocation" aria-pressed="true">Relocation</button>
+                <button type="button" class="preset-btn" data-preset="climate" aria-pressed="false">Climate risk</button>
+                <button type="button" class="preset-btn" data-preset="reset" aria-pressed="false">Reset</button>
+              </div>
+              <ul id="demo-layers" class="layer-stack"></ul>
+              <p style="margin:0;font-size:0.8125rem;color:var(--muted)">
+                Tip: invert <strong>Walkability</strong> so dark = less walkable, then look for light zones across all three layers.
+              </p>
+            </div>
+
+            <div class="demo-stage">
+              <div class="demo-map-wrap">
+                <svg id="demo-svg" viewBox="0 0 960 600" role="img" aria-label="Interactive US map preview showing stacked sample layers and selectable US cities">
+                  <defs>
+                    <g id="us-states-geom"><path d="M638,485L642,484L640,484L639,485ZM632,378L646,376L664,375L680,380L686,401L692,420L694,425L696,429L698,432L697,434L696,436L696,440L696,445L698,450L697,453L697,456L700,460L690,462L662,465L650,469L652,472L654,477L655,479L654,482L648,484L646,484L648,482L645,478L645,475L643,476L642,478L641,483L638,482L636,477L632,448L633,424L634,387L633,379Z" /><path d="M108,551L109,550L108,551ZM98,561L99,560L100,559L101,557L102,556L102,558L103,559L102,560L101,561L98,561ZM94,573L95,572L96,573L94,573ZM92,566L93,565L95,564L96,565L97,564L95,563L97,562L98,563L97,562L99,562L98,561L99,562L100,561L100,563L101,562L102,563L103,564L102,566L100,565L101,566L100,567L99,568L98,569L97,568L97,570L96,571L95,570L96,568L95,569L94,570L93,569L93,567L92,566ZM92,574L93,572L92,573ZM71,585L72,584L71,585ZM67,584L68,583L69,582L68,584L67,585ZM67,580L68,581L67,580ZM65,581L66,580L67,581L66,582L65,581ZM66,555L67,554L67,556L66,555ZM57,583L58,584L57,583ZM65,516L66,515L65,516ZM42,586L43,587L42,586ZM40,586L42,587L40,587ZM44,539L46,539L47,538L49,539L50,540L50,542L48,542L46,542L45,541L44,540ZM31,591L33,591L34,590L35,589L36,590L35,589L37,587L38,588L37,589L39,589L37,590L36,591L34,591L33,592L31,592ZM50,496L52,496L54,495L56,494L62,492L65,492L64,494L63,495L64,496L66,496L69,497L71,495L72,496L72,494L70,492L69,491L70,490L70,492L72,494L71,492L72,490L70,489L68,489L66,488L66,486L65,484L62,481L61,479L60,478L58,477L59,476L60,475L62,474L65,474L67,473L69,471L70,469L72,465L75,464L77,464L79,462L82,460L83,461L86,460L88,458L90,459L91,461L92,460L93,459L94,460L95,461L97,461L99,461L100,463L101,464L103,465L104,464L106,463L109,464L110,465L112,465L114,465L117,465L118,466L120,466L121,465L124,464L126,465L127,466L129,466L131,467L145,538L149,538L152,537L154,539L155,541L161,546L163,544L164,542L164,540L167,537L169,538L170,540L171,541L173,542L176,544L178,545L180,548L183,550L185,553L187,555L188,556L190,556L194,557L196,558L198,560L199,562L200,564L199,566L199,568L198,569L197,567L196,565L195,562L193,560L195,562L195,564L196,565L195,566L194,565L193,566L192,565L191,563L191,565L189,563L189,561L188,563L187,562L186,560L187,559L186,558L185,557L184,556L183,554L180,554L181,553L180,552L179,551L181,551L179,550L176,549L176,547L175,546L175,548L173,547L171,545L170,543L168,541L169,542L168,541L169,544L170,545L171,546L172,548L171,549L170,548L168,548L167,546L166,544L166,546L164,545L166,546L168,548L167,549L166,550L164,549L161,548L159,547L158,546L155,545L153,544L151,543L152,542L151,541L149,542L146,543L144,542L145,541L144,540L143,542L141,541L138,541L135,542L133,543L132,544L134,542L132,542L130,541L127,540L125,540L126,541L124,542L123,541L124,540L126,539L125,538L124,539L123,538L124,537L123,538L124,535L123,536L122,537L121,536L120,537L119,538L117,538L118,536L119,535L118,537L117,536L116,538L117,539L118,540L117,541L118,540L118,542L117,543L119,545L117,544L116,545L114,545L113,546L113,544L113,546L112,547L111,548L110,550L110,548L109,549L108,550L107,551L105,552L103,552L104,550L105,549L106,548L107,547L106,548L104,548L104,545L105,544L106,542L105,541L106,539L109,537L110,538L112,538L114,538L112,537L110,536L111,535L112,534L110,535L108,535L106,536L105,538L104,539L103,540L102,542L101,543L100,544L101,545L100,546L99,547L98,548L97,549L96,550L95,551L94,553L96,553L97,554L98,555L97,556L96,557L95,558L94,559L95,560L93,560L92,561L91,562L90,563L89,564L88,563L87,565L86,566L85,567L84,569L83,570L81,570L80,571L78,572L77,573L76,574L77,575L76,576L73,577L71,577L70,579L70,577L69,578L67,578L66,579L64,580L62,579L63,578L61,579L60,581L59,582L57,580L56,581L57,583L55,583L55,581L54,582L53,584L52,585L50,584L48,585L46,586L46,584L47,583L48,582L51,581L53,581L53,583L54,582L56,581L57,580L59,577L61,576L65,575L65,577L66,578L67,577L68,578L67,576L67,574L69,573L70,572L73,570L75,570L75,568L77,566L79,564L80,565L80,563L81,560L81,557L83,555L83,553L82,555L78,556L77,554L76,555L75,558L74,555L72,554L71,553L69,552L68,553L66,554L65,555L63,554L64,552L63,549L64,548L64,545L63,543L62,544L57,544L56,542L55,541L53,540L53,538L53,536L54,535L53,534L52,533L51,531L52,530L51,528L52,529L51,528L52,526L53,525L55,523L56,522L57,521L57,519L58,518L60,517L61,519L64,518L66,517L67,516L69,517L71,516L72,514L72,512L71,510L72,509L73,507L71,506L69,507L67,508L66,510L65,508L64,509L63,508L62,507L59,508L56,507L54,505L53,503L53,501L55,501L54,500L53,499L51,498L50,497ZM24,593L26,592L28,591L29,590L31,590L29,591L28,592L26,593L24,594ZM21,592L22,591L21,592ZM28,564L29,565L28,564ZM20,593L21,592L22,593L20,593ZM26,559L28,559L27,560ZM13,594L14,593L13,594ZM34,510L35,508L37,510L39,510L40,511L41,512L42,513L44,514L43,515L41,515L40,516L39,514L38,512L36,511L34,511ZM23,531L24,532L25,533L26,534L25,533L23,532ZM0,593L2,593L3,594L5,595L3,594L0,593ZM-6,592L-4,592L-2,592L-1,591L0,590L1,592L-1,592L0,593L-2,593L-4,592L-6,592ZM-9,591L-8,592L-9,591ZM-10,590L-9,591L-10,590ZM-11,592L-10,591L-11,592ZM-15,592L-14,591L-13,590L-12,591L-11,592L-13,592L-15,592ZM-18,590L-16,590L-15,589L-15,591L-16,590L-18,590ZM-20,588L-18,588L-17,589L-18,590L-20,590L-19,589L-20,588ZM-23,589L-22,590L-23,589ZM-30,583L-28,584L-30,584ZM-35,584L-33,585L-33,587L-34,585ZM-36,582L-35,583L-36,582ZM-40,579L-38,579L-40,580ZM-55,567L-53,567L-54,569L-55,568ZM-57,562L-55,562L-54,563L-53,565L-54,564L-56,564L-57,562ZM194,568L196,568L195,569ZM193,568L193,566L195,567L194,568ZM192,566L193,567L192,566ZM185,561L186,562L185,561ZM184,560L185,559L186,560L185,561L184,560ZM183,568L184,567L185,566L185,568ZM182,564L183,563L182,562L184,561L185,562L188,564L189,565L188,566L189,565L190,566L191,567L192,568L192,570L191,571L190,569L189,568L188,569L189,571L190,570L189,571L190,572L187,570L186,569L186,567L184,566L183,565L184,564L183,563L182,564ZM180,565L181,564L180,566ZM178,558L179,557L180,558L179,556L182,556L184,557L186,558L185,559L183,560L181,560L181,562L181,564L180,563L179,562L179,560L178,559ZM172,547L173,548L175,548L176,549L177,550L178,551L177,550L177,552L178,553L179,554L177,556L176,555L175,553L174,552L174,550L173,549L172,547ZM171,556L172,555L175,554L176,558L177,559L177,561L178,564L177,563L176,561L174,560L173,559L173,557L172,556ZM171,557L173,557L172,558L171,557ZM166,552L167,551L166,550L168,550L169,549L170,550L172,550L173,551L174,552L174,554L171,554L171,556L169,555L168,553ZM119,546L120,545L121,542L122,541L121,544L120,546ZM119,543L119,541L120,540L120,542L119,543Z" /><path d="M143,400L147,400L148,397L146,394L145,392L145,388L147,385L150,382L151,378L152,376L154,373L156,371L158,369L160,366L156,363L155,356L154,350L156,348L156,341L156,339L157,335L157,332L157,330L157,326L160,326L162,326L165,328L167,329L171,322L186,311L225,317L250,321L255,360L251,390L243,449L217,445L169,423L141,404L141,402Z" /><path d="M273,233L316,239L342,241L373,244L388,267L387,287L384,335L367,334L332,331L299,328L275,324L262,311L266,284L271,243Z" /><path d="M802,585L803,584L802,585ZM800,586L802,585L801,586ZM795,589L799,587L796,590ZM781,595L784,591L786,590L791,589L793,591L790,592L787,592L784,594L782,595ZM777,596L780,595L778,596ZM765,549L768,553L770,554L767,554L766,550ZM758,597L760,596L758,597ZM709,487L711,486L710,488ZM700,461L702,465L713,467L754,464L755,466L758,468L758,463L757,459L760,458L763,459L767,458L769,461L770,464L773,475L777,483L789,499L794,505L793,509L796,516L801,525L805,531L807,536L810,548L811,558L811,565L809,566L808,569L809,572L808,573L811,569L811,571L807,579L804,584L807,579L807,576L805,577L801,579L798,579L793,580L792,576L791,573L790,571L788,568L784,567L781,565L778,564L775,556L771,553L768,550L769,545L767,544L767,548L765,548L761,542L756,535L753,532L755,532L757,528L759,526L757,523L756,524L753,521L753,524L755,527L753,529L753,531L752,527L750,522L750,518L751,521L751,517L752,514L752,510L751,507L750,503L749,499L747,498L743,497L742,496L740,495L738,492L735,490L733,487L730,485L729,483L723,480L718,480L715,482L715,484L712,484L705,489L702,491L705,491L709,488L703,492L701,492L697,492L695,487L697,491L696,487L692,485L687,482L677,478L668,478L658,481L654,482L655,479L654,477L652,472L650,469L662,465L690,462L695,462Z" /><path d="M679,374L702,371L724,368L720,373L720,375L725,378L729,379L731,382L733,384L735,387L737,390L743,393L744,396L747,397L750,399L750,402L753,404L754,405L758,407L760,410L761,413L762,414L763,417L767,419L768,421L769,425L771,427L774,428L774,430L771,433L771,435L770,436L771,439L770,440L769,444L769,447L768,449L767,452L768,453L768,459L765,459L761,458L758,457L757,459L757,462L758,466L755,467L754,464L731,466L702,467L700,463L699,459L697,455L698,452L697,448L695,443L696,439L697,435L698,434L696,432L696,427L693,422L692,420L685,395L680,380Z" /><path d="M630,226L633,226L636,227L642,224L670,221L676,226L681,270L681,281L682,283L683,284L683,287L680,287L676,289L673,289L673,293L670,296L667,300L666,303L665,306L663,307L659,304L656,305L655,307L654,309L653,311L652,310L650,308L646,311L645,313L642,311L638,311L637,310L636,313L635,312L631,312L631,315L629,314L630,312L629,309L630,308L630,305L630,303L632,304L633,300L635,297L636,294L636,290L635,286L635,282L634,279L634,272L633,259L631,231Z" /><path d="M388,267L426,269L469,271L502,271L504,273L507,274L509,275L510,276L508,276L506,279L506,281L508,283L510,285L511,288L512,289L513,290L514,299L514,316L515,338L476,338L432,337L407,336L385,314L387,283L387,275Z" /><path d="M924,114L923,112L924,113L925,114ZM917,117L918,115L919,116L920,118L918,118ZM916,114L916,111L917,113L916,115ZM896,148L894,144L890,140L889,138L882,114L878,99L880,101L881,98L883,96L882,92L884,90L884,87L886,83L885,82L885,80L884,76L885,74L885,66L894,47L896,50L900,50L902,47L905,45L908,45L914,48L918,59L923,73L923,76L926,78L929,79L931,80L931,82L932,85L935,88L936,87L939,88L941,90L942,94L940,98L939,99L937,98L937,100L935,101L936,104L933,102L932,106L929,108L927,111L924,112L924,108L922,109L923,113L922,115L922,118L921,115L920,113L918,112L917,109L915,110L916,113L915,116L915,119L914,121L913,124L912,123L911,124L909,125L908,126L907,129L905,128L903,130L901,132L901,134L899,136L899,139L898,140L897,143L897,146Z" /><path d="M913,184L916,183L917,181L919,183L918,184L916,184L914,184ZM904,185L906,183L908,181L910,183L906,185L905,186ZM858,165L889,158L890,155L892,153L895,152L899,156L900,158L897,160L896,162L896,164L897,165L900,165L903,168L902,170L905,171L906,174L911,174L913,173L914,170L913,168L910,167L915,169L916,176L912,177L909,178L905,182L902,184L905,182L905,177L903,178L901,181L900,183L898,180L895,178L893,175L885,175L872,178L869,179L859,181L857,172Z" /><path d="M472,69L503,69L506,61L509,67L510,73L512,76L516,76L523,77L523,80L527,79L530,77L535,77L541,80L540,81L543,82L546,85L547,83L550,84L553,86L555,88L557,89L560,88L565,85L568,84L569,86L572,87L575,87L580,87L583,88L586,88L587,89L585,90L581,92L575,95L570,98L564,104L558,110L555,114L550,117L549,119L547,120L547,135L544,135L542,138L539,144L541,145L543,148L542,150L541,153L541,157L541,160L541,163L544,166L548,167L550,170L555,172L556,175L559,177L564,180L566,186L567,189L543,191L513,192L483,169L483,152L480,149L477,145L480,142L482,137L481,131L479,126L478,122L478,118L478,115L478,109L477,104L477,98L475,94L474,90L474,85L473,80L474,77L473,72L472,70Z" /><path d="M836,242L837,238L841,235L842,232L845,229L847,227L844,225L841,223L839,219L837,218L837,215L837,211L839,207L840,205L842,201L857,206L856,212L854,215L853,218L856,218L858,218L859,225L858,238L858,240L857,243L853,250L850,255L850,251L847,249L845,250L843,248L841,247L839,246L836,242Z" /><path d="M851,324L853,325L854,326L852,325ZM850,344L853,340L856,339L858,336L856,329L857,328L858,338L851,343ZM744,329L759,327L771,325L804,319L827,315L846,311L850,319L854,326L851,322L847,316L846,313L843,312L845,314L847,317L849,320L847,319L845,318L847,319L841,318L844,320L841,320L842,322L838,321L840,322L838,325L835,325L832,322L834,326L837,327L841,326L845,324L845,327L847,331L847,325L849,324L851,327L852,331L850,332L849,334L848,336L847,338L843,339L840,339L840,336L837,336L839,339L835,339L830,338L833,339L841,341L840,344L839,346L833,349L839,348L842,346L844,347L845,346L844,350L843,353L841,353L840,354L846,350L850,344L846,350L843,356L840,355L832,358L827,362L823,368L821,375L820,378L816,377L811,379L795,369L782,363L766,363L760,361L757,359L736,362L731,364L724,368L702,371L703,365L706,362L707,359L709,358L716,355L718,353L720,352L723,350L725,346L729,343L730,345L734,341L736,340L738,340L742,334L744,334L744,331Z" /><path d="M371,64L409,67L433,68L461,69L473,72L474,76L473,79L473,83L473,88L475,93L476,97L477,100L477,107L478,114L478,117L478,121L479,125L481,129L481,135L459,137L428,136L397,134L365,132L370,78Z" /><path d="M367,334L384,335L416,337L449,338L487,338L515,349L516,358L519,374L519,390L518,414L515,413L513,411L510,410L506,407L503,409L500,409L498,407L495,409L492,409L488,409L487,411L484,413L482,411L480,410L478,408L476,409L474,409L472,407L471,410L469,412L469,408L467,409L465,410L464,408L461,408L459,406L456,409L454,407L454,405L451,404L447,402L445,404L441,402L438,402L435,401L433,400L430,396L429,395L426,395L423,396L417,392L400,347L366,345L366,343Z" /><path d="M744,205L750,201L751,200L757,203L776,199L806,194L828,189L830,191L833,192L835,196L837,199L841,199L841,201L839,206L838,209L838,213L837,217L838,220L840,220L842,223L845,225L847,228L844,230L842,233L838,236L835,237L832,241L803,247L760,254L749,235Z" /><path d="M363,153L365,132L397,134L428,136L459,137L481,140L479,143L478,147L481,149L483,161L483,192L481,193L481,197L483,198L483,202L482,204L482,206L480,208L482,211L483,215L480,214L479,211L477,210L474,208L471,207L468,206L466,206L463,206L460,206L457,208L450,204L432,202L399,201L377,199L360,191L363,156Z" /><path d="M366,345L400,347L417,392L423,396L426,395L429,395L430,396L433,400L435,401L438,402L441,402L445,404L447,402L451,403L454,405L454,407L456,409L459,406L461,408L464,408L465,410L467,409L469,408L469,412L470,410L472,407L474,409L476,409L478,408L480,410L482,411L484,413L487,411L488,409L492,409L495,409L498,407L500,409L503,409L506,407L510,410L513,411L515,413L518,414L520,415L521,416L522,415L525,415L526,416L527,428L529,452L532,456L532,458L532,460L533,462L534,464L534,466L536,469L538,471L537,473L537,476L536,479L535,482L534,484L533,488L534,491L535,494L533,497L530,500L532,502L518,507L514,510L517,507L519,506L515,506L516,502L514,500L512,503L510,503L509,506L511,508L512,511L509,513L507,514L508,515L512,512L515,511L508,516L502,521L494,526L484,531L478,535L470,542L466,549L463,559L463,567L466,578L463,572L463,569L462,562L464,551L468,545L469,542L472,538L476,536L482,533L481,531L478,533L476,531L475,533L475,535L471,538L468,537L470,538L467,544L464,543L461,543L462,544L463,546L464,550L461,556L460,555L460,557L462,559L461,567L462,572L464,578L464,580L466,583L467,586L464,586L461,588L459,586L455,584L452,583L449,583L447,583L445,583L443,582L441,579L437,579L434,577L432,576L429,575L428,573L426,570L425,567L424,564L422,562L421,561L422,558L421,555L420,554L421,550L420,548L418,547L416,545L414,544L413,542L413,539L410,537L407,533L406,531L404,528L404,526L403,524L402,522L401,520L399,517L398,513L397,510L394,508L392,505L388,504L388,501L385,498L383,497L379,497L376,497L373,497L370,495L367,497L363,497L361,498L360,500L358,502L358,504L356,507L356,509L353,510L351,513L348,513L344,509L340,508L335,505L332,503L330,500L327,498L325,493L323,490L323,486L323,483L321,480L320,478L319,474L316,471L314,469L311,468L308,462L305,460L303,457L301,455L296,451L295,447L292,446L290,444L290,442L313,442L357,446L360,415L363,373L365,345Z" /><path d="M363,153L360,191L343,241L320,239L287,235L256,231L240,228L243,206L249,169L252,154L253,143L259,141L267,142L284,144L315,148L334,150L357,152Z" /><path d="M858,181L869,178L885,175L887,181L888,188L887,190L884,191L882,192L879,194L875,195L872,196L870,197L867,199L865,201L863,203L861,205L862,199L859,189Z" /><path d="M494,258L523,257L547,256L563,256L564,258L566,260L567,261L567,268L568,272L569,274L572,277L574,279L579,284L582,289L582,292L585,293L588,292L592,295L591,298L589,303L588,307L591,311L594,312L596,314L597,315L599,316L601,318L604,319L604,321L606,327L605,329L607,332L609,334L612,335L611,338L612,340L612,342L610,344L607,346L605,344L606,346L606,349L606,351L603,351L605,354L602,357L593,355L595,353L596,349L594,347L542,349L515,338L514,316L514,299L513,290L512,289L511,288L510,285L508,283L506,281L506,279L508,276L510,276L509,275L508,274L504,273L502,271L499,267L498,264L496,261L496,258L494,259Z" /><path d="M722,290L727,289L727,285L728,283L728,278L730,275L732,277L733,278L734,277L733,273L734,270L737,268L739,265L741,265L743,263L746,259L748,257L747,254L748,252L748,248L748,246L749,242L748,238L748,236L760,254L773,264L775,260L778,257L782,253L786,254L789,253L788,252L791,251L795,250L797,250L798,251L800,254L801,256L800,261L790,256L791,257L790,261L789,263L788,267L786,268L784,272L781,274L780,276L775,281L771,281L770,285L769,288L768,290L767,294L765,299L766,301L764,304L762,307L759,307L755,308L755,310L750,313L746,311L745,314L740,314L738,313L737,310L736,309L733,308L732,307L730,306L727,302L725,301L724,298L722,296L722,294L722,292Z" /><path d="M568,260L568,257L570,254L572,252L573,249L575,246L573,242L572,238L575,236L579,235L582,234L584,231L585,228L587,225L586,222L583,218L581,214L578,213L594,211L611,210L625,211L626,217L628,222L630,225L633,254L634,265L635,279L634,281L634,285L636,288L637,293L635,295L633,299L632,302L631,304L629,304L629,308L629,312L629,314L630,315L628,318L629,322L624,324L622,325L623,328L622,332L618,330L614,329L612,331L612,334L609,333L606,332L604,328L606,325L605,321L603,318L601,317L599,315L596,315L596,313L593,312L590,309L588,305L590,301L590,296L592,294L587,291L584,293L582,291L581,287L576,281L573,279L571,276L569,273L568,270L566,265L567,261Z" /><path d="M261,323L299,327L329,331L354,333L366,345L364,365L360,407L359,423L330,444L290,442L291,443L292,445L259,451L251,392L255,360L256,355Z" /><path d="M515,349L551,349L595,348L596,352L594,353L592,356L603,358L602,359L603,362L600,363L599,365L601,366L600,368L598,368L598,371L595,372L597,371L596,374L597,375L597,378L595,380L592,384L591,386L590,385L589,387L591,388L590,390L590,394L587,396L585,397L583,399L586,400L583,400L584,402L583,404L581,404L581,407L582,409L580,410L582,411L580,410L580,412L579,415L579,417L581,417L580,418L581,420L581,423L581,425L555,427L527,428L526,416L525,415L522,415L521,416L520,415L518,414L519,390L519,374L516,358L515,352Z" /><path d="M76,368L79,370L80,371L80,373L78,372L78,370L77,369ZM74,378L75,381L77,384L76,383L74,381L74,379ZM57,368L59,369L60,370L58,369ZM56,349L58,350L60,352L61,351L62,353L59,353L56,350ZM49,349L51,350L52,349L53,350L54,351L51,352L50,351ZM46,348L48,347L49,349L47,348ZM32,157L46,161L57,164L67,167L94,175L92,203L86,225L83,236L89,251L101,271L116,293L147,339L155,354L157,362L159,366L160,369L157,370L154,371L152,375L151,377L151,380L149,383L146,386L145,391L146,394L148,394L147,400L143,400L98,395L97,391L97,389L97,384L95,376L92,373L90,369L87,365L83,365L81,363L82,361L80,356L75,356L71,353L68,348L66,346L64,344L60,342L55,340L48,339L47,336L47,332L47,328L48,322L46,320L47,316L43,312L41,307L40,304L39,300L37,295L34,290L35,286L36,285L39,281L38,277L33,275L32,271L32,266L31,263L32,261L34,256L35,259L34,261L37,264L39,265L38,260L36,257L36,254L39,252L36,250L35,251L34,253L32,255L29,252L27,249L28,246L28,243L27,239L24,236L22,230L21,224L21,218L23,212L23,208L23,204L21,199L18,194L19,190L25,182L27,178L29,174L31,165L30,162L32,158Z" /><path d="M832,241L835,237L837,238L836,240L836,243L836,246L840,248L841,251L843,255L847,259L849,261L839,268L832,242Z" /><path d="M813,263L814,261L817,263L815,265Z" /><path d="M301,575L303,573L306,569L304,564L307,564L310,567L316,569L320,571L321,575L323,576L327,580L326,582L322,585L318,586L314,587L311,590L310,592L306,591L304,587L304,581L302,577ZM287,549L289,547L292,550L297,549L299,550L302,552L301,555L298,555L293,556L291,552L288,550ZM287,558L288,557L290,556L291,558L289,558ZM280,549L284,550L284,553L281,553L281,551L280,550ZM274,545L275,543L277,542L281,543L286,543L286,545L283,546L279,545L276,545ZM254,534L259,533L261,532L263,536L265,538L267,541L264,542L260,540L257,539L255,536ZM223,524L224,522L229,520L231,520L233,522L232,526L229,527L223,525ZM213,528L214,526L216,525L217,527L214,529Z" /><path d="M483,192L523,192L556,191L568,192L570,196L569,198L569,203L573,208L578,211L579,213L582,216L586,219L587,222L586,226L584,229L584,232L581,234L578,236L574,236L572,239L574,242L575,248L573,250L572,253L568,255L568,259L566,260L565,259L563,257L556,256L531,257L504,258L494,256L492,254L494,250L493,248L493,246L492,244L492,241L491,238L490,236L489,235L488,233L489,231L489,229L488,226L486,225L486,223L485,220L484,216L483,215L482,211L480,208L482,206L482,204L483,202L483,198L481,197L481,193Z" /><path d="M612,334L612,331L614,329L618,330L622,332L623,328L622,325L624,324L629,322L628,318L630,315L631,312L633,312L636,313L636,311L638,311L641,310L645,312L646,313L649,310L652,310L654,311L655,308L657,305L658,304L661,307L664,307L666,305L667,300L669,299L672,294L672,290L675,289L678,289L682,287L683,285L681,284L681,281L683,279L686,280L688,279L691,280L693,285L698,285L701,287L704,286L708,286L710,287L713,285L716,283L717,287L721,289L722,292L722,294L722,296L724,298L725,301L727,302L730,306L732,307L733,308L730,315L725,318L723,322L722,324L719,326L717,329L711,331L708,334L693,335L680,336L667,337L658,338L642,340L631,340L623,344L607,346L610,344L612,342L612,340L611,338L612,335ZM606,346L605,345L606,344Z" /><path d="M834,277L834,275L836,278L835,277ZM770,253L812,245L832,242L844,267L850,269L849,276L842,279L839,281L838,278L837,277L838,274L837,273L836,272L835,271L835,273L833,275L831,273L830,269L829,268L830,267L832,267L830,265L828,264L827,263L829,262L827,260L826,262L827,259L828,257L827,256L827,252L828,250L829,249L830,245L828,247L826,250L825,248L826,251L824,250L824,252L823,254L821,253L822,255L824,258L824,260L824,262L824,265L825,269L828,273L828,275L830,278L828,278L824,277L820,274L821,277L818,275L814,276L813,271L814,269L815,267L814,261L811,262L809,260L806,260L806,257L803,256L801,256L800,254L798,251L797,250L795,250L791,251L788,252L789,253L786,254L783,253L778,257L775,260L773,264Z" /><path d="M667,129L671,130L669,131L668,130ZM653,131L655,131L654,132ZM652,136L653,134L653,132L654,134L654,136L653,137ZM646,147L648,147L648,149L647,148ZM636,137L637,139L636,138ZM642,224L647,215L650,208L650,201L648,192L644,184L643,179L643,174L643,170L645,163L645,157L647,154L648,152L651,151L652,148L654,145L653,150L654,151L655,155L656,149L655,155L657,153L657,148L657,143L659,141L663,140L662,139L661,134L662,132L665,130L671,132L674,133L677,136L681,137L686,137L688,140L691,144L688,145L690,148L691,151L691,155L691,160L689,162L687,167L685,169L684,173L685,176L687,176L690,174L691,173L692,171L692,169L694,168L697,166L701,166L704,169L707,178L710,187L710,192L710,196L708,199L707,197L706,195L706,197L704,199L704,203L702,209L701,211L699,213L697,216L692,219L675,220L647,223ZM592,91L598,86L601,84L603,83L602,85L601,87L596,90L593,92ZM576,121L580,119L585,115L588,114L594,112L598,110L600,106L603,104L606,101L615,98L616,99L613,100L610,104L608,106L607,109L606,113L608,112L610,111L614,110L617,111L619,113L621,116L623,118L627,119L630,119L632,118L634,118L635,117L637,117L642,113L650,112L656,110L659,111L659,115L661,115L663,116L666,116L668,116L670,114L673,113L674,118L672,121L674,120L675,122L678,124L680,123L682,121L684,124L682,125L678,125L671,126L668,125L666,125L665,128L664,129L662,127L658,125L654,125L652,127L648,128L647,129L643,129L641,130L640,133L638,135L636,136L636,134L638,132L636,133L633,134L631,137L631,134L630,136L627,140L624,146L622,150L620,148L621,144L618,145L619,142L618,138L617,137L615,135L614,134L611,132L608,132L605,131L597,129L579,122L577,121Z" /><path d="M635,485L637,485L636,486ZM629,485L631,485L633,485L631,485ZM625,486L627,485L626,486ZM622,486L624,486L622,486ZM580,426L580,423L582,423L582,420L580,420L581,416L579,417L581,416L579,416L580,413L579,411L581,411L581,409L582,408L581,405L582,404L584,403L584,401L585,400L584,399L587,396L588,395L590,391L589,388L590,389L590,387L589,386L590,387L591,385L591,383L595,382L608,380L633,379L633,399L633,428L634,463L637,482L635,483L633,482L628,482L625,482L619,484L618,483L617,486L615,487L613,485L612,482L610,480L608,477L609,474L610,471L598,470L575,471L574,468L573,466L576,465L575,463L576,462L577,459L576,458L578,455L579,453L580,452L582,449L581,447L583,447L583,445L581,444L585,444L586,442L585,439L582,438L584,438L582,436L583,434L581,435L583,433L581,430L582,428L580,427Z" /><path d="M195,38L229,45L269,52L306,57L341,61L371,64L365,132L363,153L335,150L316,148L285,144L269,142L264,141L254,140L252,151L250,148L248,144L246,146L244,148L242,148L238,147L236,147L234,146L232,146L230,147L227,147L224,148L221,145L221,142L219,138L216,136L217,133L216,130L214,127L214,124L214,122L214,119L212,118L211,116L208,119L206,120L204,119L202,117L203,114L205,112L206,109L206,106L206,104L207,102L208,97L210,94L208,94L205,93L205,91L203,92L202,88L201,85L199,81L198,80L196,78L193,73L193,71L194,70L193,67L192,64L191,55L192,53Z" /><path d="M873,109L873,106L873,103L875,102L882,114L889,138L890,140L894,144L896,148L895,152L892,155L891,157L882,160L869,161L868,157L869,155L868,150L868,145L868,142L869,138L869,135L870,131L869,127L870,125L871,123L873,121L874,118L872,115L873,111L872,109Z" /><path d="M885,192L887,191L886,192ZM885,196L886,197L885,196ZM883,195L884,194L883,195ZM856,214L856,216L854,218L853,217L854,216ZM756,197L761,191L765,187L767,184L767,181L765,179L764,175L764,172L772,169L778,168L785,168L790,168L795,167L799,165L801,162L804,159L807,158L806,152L805,150L806,149L804,148L802,146L805,142L807,140L809,137L811,132L815,127L820,122L824,121L838,117L845,118L846,120L846,124L848,128L849,132L848,137L850,141L850,145L851,146L854,147L857,163L857,172L859,189L862,199L861,205L860,208L862,206L865,205L867,205L869,203L875,202L879,199L881,196L882,197L883,198L886,198L888,196L879,204L870,211L864,213L858,215L856,214L856,212L857,206L842,201L840,199L838,199L836,198L834,193L833,191L829,190L822,190L799,195L771,200L757,203Z" /><path d="M708,219L708,217L708,219ZM675,222L697,218L700,218L704,220L708,221L712,223L717,222L722,220L726,219L730,216L733,212L740,208L749,235L747,237L749,241L749,244L748,248L748,251L748,253L747,256L747,259L744,262L742,265L739,266L737,267L735,270L734,273L734,275L733,277L732,278L731,276L729,276L727,281L728,285L727,288L723,290L721,289L717,287L716,283L713,285L710,287L708,286L704,286L701,287L698,285L693,285L691,280L688,279L686,280L683,279L681,270L676,226Z" /><path d="M70,69L71,71L75,72L78,77L79,81L78,84L82,88L84,89L87,90L92,88L97,89L99,90L102,93L106,93L110,92L114,94L117,94L123,93L127,92L133,94L137,93L168,100L169,105L172,106L173,109L171,113L168,117L166,120L164,123L162,126L159,129L156,132L156,136L157,137L158,140L158,142L158,144L156,147L147,187L120,181L99,176L82,172L65,167L51,163L41,160L31,156L31,153L31,149L33,142L32,137L36,133L38,129L40,127L46,116L48,109L52,101L53,97L57,88L59,83L61,78L61,74L63,71L65,70L66,69L68,69Z" /><path d="M602,357L605,354L603,351L606,351L606,349L606,346L609,345L632,344L635,340L648,339L659,338L671,337L685,336L698,335L709,333L716,332L739,329L744,329L744,332L743,334L741,336L737,340L735,340L733,342L729,345L727,344L724,346L722,350L719,352L717,353L715,356L708,358L706,361L706,363L703,364L690,372L675,374L656,376L632,377L608,380L595,380L597,378L597,375L596,374L597,371L595,372L598,371L598,368L600,368L601,366L599,365L600,363L603,362L602,359L603,358Z" /><path d="M195,198L225,203L243,206L240,228L256,231L271,243L266,284L262,311L250,321L225,317L186,311L177,291L179,277L187,237L190,220Z" /><path d="M842,279L849,276L848,280L846,282L845,287L844,292L844,295L841,299L839,294L840,289L841,284L842,281ZM736,308L736,310L738,312L740,314L744,314L746,313L748,312L754,311L755,309L757,309L761,305L765,304L765,302L764,300L765,296L768,292L768,289L771,286L772,282L774,279L780,279L781,275L782,271L786,268L788,266L791,262L790,260L791,257L795,257L801,256L804,256L806,258L806,260L811,261L813,262L815,265L814,268L812,270L812,274L815,276L817,274L819,277L823,278L825,278L828,281L831,282L832,285L832,288L830,288L826,286L822,284L821,283L826,287L828,289L831,290L833,291L834,292L834,295L833,297L835,299L836,302L834,304L830,301L828,299L825,299L828,301L829,302L833,304L835,304L836,303L840,304L843,305L846,311L827,315L804,319L771,325L759,327L744,329L739,329L716,332L709,333L712,331L718,329L720,326L722,323L724,321L726,317L730,315Z" /><path d="M92,50L93,48L94,50L92,50ZM96,23L97,22L96,24ZM94,30L96,27L97,28L97,30L95,30L96,31L96,34L98,36L97,38L95,36L95,32ZM94,17L95,18L96,19L95,18ZM90,21L92,21L97,21L95,24L93,26L91,24L90,21ZM181,35L176,54L168,91L168,95L167,98L159,98L136,94L132,93L126,93L121,93L117,94L112,94L109,93L105,93L101,93L98,90L95,89L91,88L86,89L83,89L79,87L78,84L79,80L78,75L73,72L71,70L68,68L64,68L63,66L64,62L65,64L67,58L66,57L65,52L67,53L68,51L66,50L65,51L66,42L67,33L66,31L65,27L65,23L66,19L69,20L72,23L74,25L80,28L82,29L86,31L89,31L91,33L91,35L91,33L93,32L92,34L94,33L93,36L93,38L91,39L88,41L83,47L85,47L89,42L92,40L95,38L94,42L94,44L92,46L92,49L91,51L90,49L89,53L88,54L87,50L86,52L88,55L90,53L91,51L93,51L95,49L95,47L95,44L97,40L100,37L99,33L98,32L98,35L97,33L98,31L99,30L98,27L97,25L99,26L101,24L101,20L99,20L98,17L98,15L108,17L128,22L155,29L164,31Z" /><path d="M632,144L632,142L634,142L633,145ZM626,148L627,149L626,148ZM575,111L576,109L576,111ZM572,113L574,112L573,113ZM570,111L572,110L573,111L572,113L571,112L570,111ZM570,116L573,114L574,115L572,115L571,116L570,117ZM552,119L557,118L562,116L564,115L567,113L569,113L569,117L568,121L571,118L575,120L577,121L579,122L597,129L604,131L608,132L611,132L614,134L615,135L617,137L618,138L619,142L618,144L621,144L620,148L622,150L622,153L619,155L618,158L617,162L618,163L621,161L623,156L625,155L626,152L629,148L631,145L631,147L630,151L630,153L628,155L627,161L625,168L625,172L623,174L624,180L622,187L622,194L622,197L623,201L624,206L611,210L594,211L578,211L573,208L569,203L569,198L570,196L568,192L567,189L566,186L564,180L559,177L556,175L555,172L550,170L548,167L544,166L541,163L541,160L541,157L541,153L542,150L543,148L541,145L539,144L542,138L544,135L547,135L547,120L549,119L550,118Z" /><path d="M360,198L395,200L423,202L450,203L456,207L459,207L461,206L465,206L467,206L471,207L472,208L476,209L479,211L480,213L482,215L484,216L484,218L485,222L487,225L488,228L489,230L489,232L488,234L490,237L491,241L492,243L492,245L493,247L493,250L493,253L493,256L494,258L496,258L495,260L497,264L499,265L500,270L485,271L442,270L403,268L381,244L356,242Z" /><path d="M724,368L731,364L735,362L757,359L760,361L766,363L782,363L795,369L809,380L804,386L802,390L801,396L799,399L796,402L794,403L795,404L793,407L789,408L790,410L788,412L785,414L781,416L780,417L779,421L776,421L775,426L774,428L771,427L769,425L768,421L767,419L763,417L762,414L761,413L760,410L758,407L754,405L753,404L750,402L750,399L747,397L744,396L743,393L737,390L735,387L733,384L731,382L729,379L725,378L720,375L720,373L724,369Z" /><path d="M168,100L169,97L168,94L173,68L178,49L190,37L191,55L192,64L193,67L194,70L193,71L194,73L196,78L198,80L199,81L201,85L202,88L203,92L205,91L205,93L208,94L210,94L208,97L207,102L206,104L206,106L206,109L205,112L203,114L202,117L204,119L206,120L208,119L211,116L212,118L214,119L214,122L214,124L214,127L216,130L217,133L216,136L219,138L221,142L221,145L223,148L227,147L230,147L232,146L234,146L236,147L238,147L242,148L244,148L246,146L248,144L250,148L252,151L249,169L245,193L225,203L198,198L186,196L174,194L155,148L157,146L157,143L159,141L158,139L155,137L155,134L157,132L160,127L163,125L164,122L167,120L168,116L171,112L172,108L171,106L169,103Z" /><path d="M99,176L120,181L147,187L179,194L188,196L189,225L180,271L178,286L173,308L170,326L166,329L164,326L162,325L159,325L157,328L158,331L157,334L156,336L156,339L156,343L155,348L147,339L116,293L101,271L89,251L83,236L86,225L92,203Z" /><path d="M844,116L857,113L873,109L873,112L873,117L874,119L873,121L871,124L868,126L868,129L869,132L868,136L868,139L867,143L868,148L868,153L869,156L868,158L870,161L857,164L855,154L852,146L850,147L850,142L849,137L848,134L848,130L846,125L845,122L845,118Z" /><path d="M628,489L629,491L629,494L629,496L629,494L629,492ZM619,490L622,487L621,489L622,490L619,490ZM597,513L599,513L598,514ZM593,514L595,514L593,514ZM568,503L571,502L573,503L573,505L572,506L567,504ZM527,428L555,427L580,427L581,428L581,430L583,433L581,435L583,434L582,436L584,438L582,438L585,439L586,441L585,444L581,444L583,445L583,447L581,447L582,449L580,452L579,453L578,454L576,457L577,459L576,462L575,463L576,465L573,466L574,468L575,471L598,470L610,471L609,474L608,477L610,480L612,482L613,485L615,487L612,489L612,491L609,493L611,494L614,494L614,492L617,490L619,493L621,492L619,494L620,497L618,497L617,498L617,500L614,500L615,501L614,503L616,504L617,505L620,505L623,506L625,509L626,511L624,513L622,512L620,514L621,512L621,509L619,511L615,508L609,507L603,513L602,511L601,508L599,510L598,508L596,508L596,510L594,511L592,513L591,514L588,512L584,511L582,509L584,509L585,510L583,506L581,507L579,506L577,502L575,500L571,501L571,499L569,498L567,499L564,500L566,501L567,502L562,505L550,501L543,500L535,501L531,500L532,498L534,495L535,492L535,489L535,485L534,482L536,480L537,477L538,474L538,472L537,469L535,467L535,464L533,462L532,461L532,459L531,456L530,453L527,451Z" /><path d="M897,180L899,183L897,183L896,181L896,184L896,182ZM894,185L895,184L894,183L895,185ZM893,193L893,191L894,193ZM888,190L888,188L885,177L892,176L894,178L896,180L895,179L894,180L894,182L894,185L893,188L888,191Z" /></g>
+                    <clipPath id="us-clip">
+                      <path d="M638,485L642,484L640,484L639,485ZM632,378L646,376L664,375L680,380L686,401L692,420L694,425L696,429L698,432L697,434L696,436L696,440L696,445L698,450L697,453L697,456L700,460L690,462L662,465L650,469L652,472L654,477L655,479L654,482L648,484L646,484L648,482L645,478L645,475L643,476L642,478L641,483L638,482L636,477L632,448L633,424L634,387L633,379Z" /><path d="M108,551L109,550L108,551ZM98,561L99,560L100,559L101,557L102,556L102,558L103,559L102,560L101,561L98,561ZM94,573L95,572L96,573L94,573ZM92,566L93,565L95,564L96,565L97,564L95,563L97,562L98,563L97,562L99,562L98,561L99,562L100,561L100,563L101,562L102,563L103,564L102,566L100,565L101,566L100,567L99,568L98,569L97,568L97,570L96,571L95,570L96,568L95,569L94,570L93,569L93,567L92,566ZM92,574L93,572L92,573ZM71,585L72,584L71,585ZM67,584L68,583L69,582L68,584L67,585ZM67,580L68,581L67,580ZM65,581L66,580L67,581L66,582L65,581ZM66,555L67,554L67,556L66,555ZM57,583L58,584L57,583ZM65,516L66,515L65,516ZM42,586L43,587L42,586ZM40,586L42,587L40,587ZM44,539L46,539L47,538L49,539L50,540L50,542L48,542L46,542L45,541L44,540ZM31,591L33,591L34,590L35,589L36,590L35,589L37,587L38,588L37,589L39,589L37,590L36,591L34,591L33,592L31,592ZM50,496L52,496L54,495L56,494L62,492L65,492L64,494L63,495L64,496L66,496L69,497L71,495L72,496L72,494L70,492L69,491L70,490L70,492L72,494L71,492L72,490L70,489L68,489L66,488L66,486L65,484L62,481L61,479L60,478L58,477L59,476L60,475L62,474L65,474L67,473L69,471L70,469L72,465L75,464L77,464L79,462L82,460L83,461L86,460L88,458L90,459L91,461L92,460L93,459L94,460L95,461L97,461L99,461L100,463L101,464L103,465L104,464L106,463L109,464L110,465L112,465L114,465L117,465L118,466L120,466L121,465L124,464L126,465L127,466L129,466L131,467L145,538L149,538L152,537L154,539L155,541L161,546L163,544L164,542L164,540L167,537L169,538L170,540L171,541L173,542L176,544L178,545L180,548L183,550L185,553L187,555L188,556L190,556L194,557L196,558L198,560L199,562L200,564L199,566L199,568L198,569L197,567L196,565L195,562L193,560L195,562L195,564L196,565L195,566L194,565L193,566L192,565L191,563L191,565L189,563L189,561L188,563L187,562L186,560L187,559L186,558L185,557L184,556L183,554L180,554L181,553L180,552L179,551L181,551L179,550L176,549L176,547L175,546L175,548L173,547L171,545L170,543L168,541L169,542L168,541L169,544L170,545L171,546L172,548L171,549L170,548L168,548L167,546L166,544L166,546L164,545L166,546L168,548L167,549L166,550L164,549L161,548L159,547L158,546L155,545L153,544L151,543L152,542L151,541L149,542L146,543L144,542L145,541L144,540L143,542L141,541L138,541L135,542L133,543L132,544L134,542L132,542L130,541L127,540L125,540L126,541L124,542L123,541L124,540L126,539L125,538L124,539L123,538L124,537L123,538L124,535L123,536L122,537L121,536L120,537L119,538L117,538L118,536L119,535L118,537L117,536L116,538L117,539L118,540L117,541L118,540L118,542L117,543L119,545L117,544L116,545L114,545L113,546L113,544L113,546L112,547L111,548L110,550L110,548L109,549L108,550L107,551L105,552L103,552L104,550L105,549L106,548L107,547L106,548L104,548L104,545L105,544L106,542L105,541L106,539L109,537L110,538L112,538L114,538L112,537L110,536L111,535L112,534L110,535L108,535L106,536L105,538L104,539L103,540L102,542L101,543L100,544L101,545L100,546L99,547L98,548L97,549L96,550L95,551L94,553L96,553L97,554L98,555L97,556L96,557L95,558L94,559L95,560L93,560L92,561L91,562L90,563L89,564L88,563L87,565L86,566L85,567L84,569L83,570L81,570L80,571L78,572L77,573L76,574L77,575L76,576L73,577L71,577L70,579L70,577L69,578L67,578L66,579L64,580L62,579L63,578L61,579L60,581L59,582L57,580L56,581L57,583L55,583L55,581L54,582L53,584L52,585L50,584L48,585L46,586L46,584L47,583L48,582L51,581L53,581L53,583L54,582L56,581L57,580L59,577L61,576L65,575L65,577L66,578L67,577L68,578L67,576L67,574L69,573L70,572L73,570L75,570L75,568L77,566L79,564L80,565L80,563L81,560L81,557L83,555L83,553L82,555L78,556L77,554L76,555L75,558L74,555L72,554L71,553L69,552L68,553L66,554L65,555L63,554L64,552L63,549L64,548L64,545L63,543L62,544L57,544L56,542L55,541L53,540L53,538L53,536L54,535L53,534L52,533L51,531L52,530L51,528L52,529L51,528L52,526L53,525L55,523L56,522L57,521L57,519L58,518L60,517L61,519L64,518L66,517L67,516L69,517L71,516L72,514L72,512L71,510L72,509L73,507L71,506L69,507L67,508L66,510L65,508L64,509L63,508L62,507L59,508L56,507L54,505L53,503L53,501L55,501L54,500L53,499L51,498L50,497ZM24,593L26,592L28,591L29,590L31,590L29,591L28,592L26,593L24,594ZM21,592L22,591L21,592ZM28,564L29,565L28,564ZM20,593L21,592L22,593L20,593ZM26,559L28,559L27,560ZM13,594L14,593L13,594ZM34,510L35,508L37,510L39,510L40,511L41,512L42,513L44,514L43,515L41,515L40,516L39,514L38,512L36,511L34,511ZM23,531L24,532L25,533L26,534L25,533L23,532ZM0,593L2,593L3,594L5,595L3,594L0,593ZM-6,592L-4,592L-2,592L-1,591L0,590L1,592L-1,592L0,593L-2,593L-4,592L-6,592ZM-9,591L-8,592L-9,591ZM-10,590L-9,591L-10,590ZM-11,592L-10,591L-11,592ZM-15,592L-14,591L-13,590L-12,591L-11,592L-13,592L-15,592ZM-18,590L-16,590L-15,589L-15,591L-16,590L-18,590ZM-20,588L-18,588L-17,589L-18,590L-20,590L-19,589L-20,588ZM-23,589L-22,590L-23,589ZM-30,583L-28,584L-30,584ZM-35,584L-33,585L-33,587L-34,585ZM-36,582L-35,583L-36,582ZM-40,579L-38,579L-40,580ZM-55,567L-53,567L-54,569L-55,568ZM-57,562L-55,562L-54,563L-53,565L-54,564L-56,564L-57,562ZM194,568L196,568L195,569ZM193,568L193,566L195,567L194,568ZM192,566L193,567L192,566ZM185,561L186,562L185,561ZM184,560L185,559L186,560L185,561L184,560ZM183,568L184,567L185,566L185,568ZM182,564L183,563L182,562L184,561L185,562L188,564L189,565L188,566L189,565L190,566L191,567L192,568L192,570L191,571L190,569L189,568L188,569L189,571L190,570L189,571L190,572L187,570L186,569L186,567L184,566L183,565L184,564L183,563L182,564ZM180,565L181,564L180,566ZM178,558L179,557L180,558L179,556L182,556L184,557L186,558L185,559L183,560L181,560L181,562L181,564L180,563L179,562L179,560L178,559ZM172,547L173,548L175,548L176,549L177,550L178,551L177,550L177,552L178,553L179,554L177,556L176,555L175,553L174,552L174,550L173,549L172,547ZM171,556L172,555L175,554L176,558L177,559L177,561L178,564L177,563L176,561L174,560L173,559L173,557L172,556ZM171,557L173,557L172,558L171,557ZM166,552L167,551L166,550L168,550L169,549L170,550L172,550L173,551L174,552L174,554L171,554L171,556L169,555L168,553ZM119,546L120,545L121,542L122,541L121,544L120,546ZM119,543L119,541L120,540L120,542L119,543Z" /><path d="M143,400L147,400L148,397L146,394L145,392L145,388L147,385L150,382L151,378L152,376L154,373L156,371L158,369L160,366L156,363L155,356L154,350L156,348L156,341L156,339L157,335L157,332L157,330L157,326L160,326L162,326L165,328L167,329L171,322L186,311L225,317L250,321L255,360L251,390L243,449L217,445L169,423L141,404L141,402Z" /><path d="M273,233L316,239L342,241L373,244L388,267L387,287L384,335L367,334L332,331L299,328L275,324L262,311L266,284L271,243Z" /><path d="M802,585L803,584L802,585ZM800,586L802,585L801,586ZM795,589L799,587L796,590ZM781,595L784,591L786,590L791,589L793,591L790,592L787,592L784,594L782,595ZM777,596L780,595L778,596ZM765,549L768,553L770,554L767,554L766,550ZM758,597L760,596L758,597ZM709,487L711,486L710,488ZM700,461L702,465L713,467L754,464L755,466L758,468L758,463L757,459L760,458L763,459L767,458L769,461L770,464L773,475L777,483L789,499L794,505L793,509L796,516L801,525L805,531L807,536L810,548L811,558L811,565L809,566L808,569L809,572L808,573L811,569L811,571L807,579L804,584L807,579L807,576L805,577L801,579L798,579L793,580L792,576L791,573L790,571L788,568L784,567L781,565L778,564L775,556L771,553L768,550L769,545L767,544L767,548L765,548L761,542L756,535L753,532L755,532L757,528L759,526L757,523L756,524L753,521L753,524L755,527L753,529L753,531L752,527L750,522L750,518L751,521L751,517L752,514L752,510L751,507L750,503L749,499L747,498L743,497L742,496L740,495L738,492L735,490L733,487L730,485L729,483L723,480L718,480L715,482L715,484L712,484L705,489L702,491L705,491L709,488L703,492L701,492L697,492L695,487L697,491L696,487L692,485L687,482L677,478L668,478L658,481L654,482L655,479L654,477L652,472L650,469L662,465L690,462L695,462Z" /><path d="M679,374L702,371L724,368L720,373L720,375L725,378L729,379L731,382L733,384L735,387L737,390L743,393L744,396L747,397L750,399L750,402L753,404L754,405L758,407L760,410L761,413L762,414L763,417L767,419L768,421L769,425L771,427L774,428L774,430L771,433L771,435L770,436L771,439L770,440L769,444L769,447L768,449L767,452L768,453L768,459L765,459L761,458L758,457L757,459L757,462L758,466L755,467L754,464L731,466L702,467L700,463L699,459L697,455L698,452L697,448L695,443L696,439L697,435L698,434L696,432L696,427L693,422L692,420L685,395L680,380Z" /><path d="M630,226L633,226L636,227L642,224L670,221L676,226L681,270L681,281L682,283L683,284L683,287L680,287L676,289L673,289L673,293L670,296L667,300L666,303L665,306L663,307L659,304L656,305L655,307L654,309L653,311L652,310L650,308L646,311L645,313L642,311L638,311L637,310L636,313L635,312L631,312L631,315L629,314L630,312L629,309L630,308L630,305L630,303L632,304L633,300L635,297L636,294L636,290L635,286L635,282L634,279L634,272L633,259L631,231Z" /><path d="M388,267L426,269L469,271L502,271L504,273L507,274L509,275L510,276L508,276L506,279L506,281L508,283L510,285L511,288L512,289L513,290L514,299L514,316L515,338L476,338L432,337L407,336L385,314L387,283L387,275Z" /><path d="M924,114L923,112L924,113L925,114ZM917,117L918,115L919,116L920,118L918,118ZM916,114L916,111L917,113L916,115ZM896,148L894,144L890,140L889,138L882,114L878,99L880,101L881,98L883,96L882,92L884,90L884,87L886,83L885,82L885,80L884,76L885,74L885,66L894,47L896,50L900,50L902,47L905,45L908,45L914,48L918,59L923,73L923,76L926,78L929,79L931,80L931,82L932,85L935,88L936,87L939,88L941,90L942,94L940,98L939,99L937,98L937,100L935,101L936,104L933,102L932,106L929,108L927,111L924,112L924,108L922,109L923,113L922,115L922,118L921,115L920,113L918,112L917,109L915,110L916,113L915,116L915,119L914,121L913,124L912,123L911,124L909,125L908,126L907,129L905,128L903,130L901,132L901,134L899,136L899,139L898,140L897,143L897,146Z" /><path d="M913,184L916,183L917,181L919,183L918,184L916,184L914,184ZM904,185L906,183L908,181L910,183L906,185L905,186ZM858,165L889,158L890,155L892,153L895,152L899,156L900,158L897,160L896,162L896,164L897,165L900,165L903,168L902,170L905,171L906,174L911,174L913,173L914,170L913,168L910,167L915,169L916,176L912,177L909,178L905,182L902,184L905,182L905,177L903,178L901,181L900,183L898,180L895,178L893,175L885,175L872,178L869,179L859,181L857,172Z" /><path d="M472,69L503,69L506,61L509,67L510,73L512,76L516,76L523,77L523,80L527,79L530,77L535,77L541,80L540,81L543,82L546,85L547,83L550,84L553,86L555,88L557,89L560,88L565,85L568,84L569,86L572,87L575,87L580,87L583,88L586,88L587,89L585,90L581,92L575,95L570,98L564,104L558,110L555,114L550,117L549,119L547,120L547,135L544,135L542,138L539,144L541,145L543,148L542,150L541,153L541,157L541,160L541,163L544,166L548,167L550,170L555,172L556,175L559,177L564,180L566,186L567,189L543,191L513,192L483,169L483,152L480,149L477,145L480,142L482,137L481,131L479,126L478,122L478,118L478,115L478,109L477,104L477,98L475,94L474,90L474,85L473,80L474,77L473,72L472,70Z" /><path d="M836,242L837,238L841,235L842,232L845,229L847,227L844,225L841,223L839,219L837,218L837,215L837,211L839,207L840,205L842,201L857,206L856,212L854,215L853,218L856,218L858,218L859,225L858,238L858,240L857,243L853,250L850,255L850,251L847,249L845,250L843,248L841,247L839,246L836,242Z" /><path d="M851,324L853,325L854,326L852,325ZM850,344L853,340L856,339L858,336L856,329L857,328L858,338L851,343ZM744,329L759,327L771,325L804,319L827,315L846,311L850,319L854,326L851,322L847,316L846,313L843,312L845,314L847,317L849,320L847,319L845,318L847,319L841,318L844,320L841,320L842,322L838,321L840,322L838,325L835,325L832,322L834,326L837,327L841,326L845,324L845,327L847,331L847,325L849,324L851,327L852,331L850,332L849,334L848,336L847,338L843,339L840,339L840,336L837,336L839,339L835,339L830,338L833,339L841,341L840,344L839,346L833,349L839,348L842,346L844,347L845,346L844,350L843,353L841,353L840,354L846,350L850,344L846,350L843,356L840,355L832,358L827,362L823,368L821,375L820,378L816,377L811,379L795,369L782,363L766,363L760,361L757,359L736,362L731,364L724,368L702,371L703,365L706,362L707,359L709,358L716,355L718,353L720,352L723,350L725,346L729,343L730,345L734,341L736,340L738,340L742,334L744,334L744,331Z" /><path d="M371,64L409,67L433,68L461,69L473,72L474,76L473,79L473,83L473,88L475,93L476,97L477,100L477,107L478,114L478,117L478,121L479,125L481,129L481,135L459,137L428,136L397,134L365,132L370,78Z" /><path d="M367,334L384,335L416,337L449,338L487,338L515,349L516,358L519,374L519,390L518,414L515,413L513,411L510,410L506,407L503,409L500,409L498,407L495,409L492,409L488,409L487,411L484,413L482,411L480,410L478,408L476,409L474,409L472,407L471,410L469,412L469,408L467,409L465,410L464,408L461,408L459,406L456,409L454,407L454,405L451,404L447,402L445,404L441,402L438,402L435,401L433,400L430,396L429,395L426,395L423,396L417,392L400,347L366,345L366,343Z" /><path d="M744,205L750,201L751,200L757,203L776,199L806,194L828,189L830,191L833,192L835,196L837,199L841,199L841,201L839,206L838,209L838,213L837,217L838,220L840,220L842,223L845,225L847,228L844,230L842,233L838,236L835,237L832,241L803,247L760,254L749,235Z" /><path d="M363,153L365,132L397,134L428,136L459,137L481,140L479,143L478,147L481,149L483,161L483,192L481,193L481,197L483,198L483,202L482,204L482,206L480,208L482,211L483,215L480,214L479,211L477,210L474,208L471,207L468,206L466,206L463,206L460,206L457,208L450,204L432,202L399,201L377,199L360,191L363,156Z" /><path d="M366,345L400,347L417,392L423,396L426,395L429,395L430,396L433,400L435,401L438,402L441,402L445,404L447,402L451,403L454,405L454,407L456,409L459,406L461,408L464,408L465,410L467,409L469,408L469,412L470,410L472,407L474,409L476,409L478,408L480,410L482,411L484,413L487,411L488,409L492,409L495,409L498,407L500,409L503,409L506,407L510,410L513,411L515,413L518,414L520,415L521,416L522,415L525,415L526,416L527,428L529,452L532,456L532,458L532,460L533,462L534,464L534,466L536,469L538,471L537,473L537,476L536,479L535,482L534,484L533,488L534,491L535,494L533,497L530,500L532,502L518,507L514,510L517,507L519,506L515,506L516,502L514,500L512,503L510,503L509,506L511,508L512,511L509,513L507,514L508,515L512,512L515,511L508,516L502,521L494,526L484,531L478,535L470,542L466,549L463,559L463,567L466,578L463,572L463,569L462,562L464,551L468,545L469,542L472,538L476,536L482,533L481,531L478,533L476,531L475,533L475,535L471,538L468,537L470,538L467,544L464,543L461,543L462,544L463,546L464,550L461,556L460,555L460,557L462,559L461,567L462,572L464,578L464,580L466,583L467,586L464,586L461,588L459,586L455,584L452,583L449,583L447,583L445,583L443,582L441,579L437,579L434,577L432,576L429,575L428,573L426,570L425,567L424,564L422,562L421,561L422,558L421,555L420,554L421,550L420,548L418,547L416,545L414,544L413,542L413,539L410,537L407,533L406,531L404,528L404,526L403,524L402,522L401,520L399,517L398,513L397,510L394,508L392,505L388,504L388,501L385,498L383,497L379,497L376,497L373,497L370,495L367,497L363,497L361,498L360,500L358,502L358,504L356,507L356,509L353,510L351,513L348,513L344,509L340,508L335,505L332,503L330,500L327,498L325,493L323,490L323,486L323,483L321,480L320,478L319,474L316,471L314,469L311,468L308,462L305,460L303,457L301,455L296,451L295,447L292,446L290,444L290,442L313,442L357,446L360,415L363,373L365,345Z" /><path d="M363,153L360,191L343,241L320,239L287,235L256,231L240,228L243,206L249,169L252,154L253,143L259,141L267,142L284,144L315,148L334,150L357,152Z" /><path d="M858,181L869,178L885,175L887,181L888,188L887,190L884,191L882,192L879,194L875,195L872,196L870,197L867,199L865,201L863,203L861,205L862,199L859,189Z" /><path d="M494,258L523,257L547,256L563,256L564,258L566,260L567,261L567,268L568,272L569,274L572,277L574,279L579,284L582,289L582,292L585,293L588,292L592,295L591,298L589,303L588,307L591,311L594,312L596,314L597,315L599,316L601,318L604,319L604,321L606,327L605,329L607,332L609,334L612,335L611,338L612,340L612,342L610,344L607,346L605,344L606,346L606,349L606,351L603,351L605,354L602,357L593,355L595,353L596,349L594,347L542,349L515,338L514,316L514,299L513,290L512,289L511,288L510,285L508,283L506,281L506,279L508,276L510,276L509,275L508,274L504,273L502,271L499,267L498,264L496,261L496,258L494,259Z" /><path d="M722,290L727,289L727,285L728,283L728,278L730,275L732,277L733,278L734,277L733,273L734,270L737,268L739,265L741,265L743,263L746,259L748,257L747,254L748,252L748,248L748,246L749,242L748,238L748,236L760,254L773,264L775,260L778,257L782,253L786,254L789,253L788,252L791,251L795,250L797,250L798,251L800,254L801,256L800,261L790,256L791,257L790,261L789,263L788,267L786,268L784,272L781,274L780,276L775,281L771,281L770,285L769,288L768,290L767,294L765,299L766,301L764,304L762,307L759,307L755,308L755,310L750,313L746,311L745,314L740,314L738,313L737,310L736,309L733,308L732,307L730,306L727,302L725,301L724,298L722,296L722,294L722,292Z" /><path d="M568,260L568,257L570,254L572,252L573,249L575,246L573,242L572,238L575,236L579,235L582,234L584,231L585,228L587,225L586,222L583,218L581,214L578,213L594,211L611,210L625,211L626,217L628,222L630,225L633,254L634,265L635,279L634,281L634,285L636,288L637,293L635,295L633,299L632,302L631,304L629,304L629,308L629,312L629,314L630,315L628,318L629,322L624,324L622,325L623,328L622,332L618,330L614,329L612,331L612,334L609,333L606,332L604,328L606,325L605,321L603,318L601,317L599,315L596,315L596,313L593,312L590,309L588,305L590,301L590,296L592,294L587,291L584,293L582,291L581,287L576,281L573,279L571,276L569,273L568,270L566,265L567,261Z" /><path d="M261,323L299,327L329,331L354,333L366,345L364,365L360,407L359,423L330,444L290,442L291,443L292,445L259,451L251,392L255,360L256,355Z" /><path d="M515,349L551,349L595,348L596,352L594,353L592,356L603,358L602,359L603,362L600,363L599,365L601,366L600,368L598,368L598,371L595,372L597,371L596,374L597,375L597,378L595,380L592,384L591,386L590,385L589,387L591,388L590,390L590,394L587,396L585,397L583,399L586,400L583,400L584,402L583,404L581,404L581,407L582,409L580,410L582,411L580,410L580,412L579,415L579,417L581,417L580,418L581,420L581,423L581,425L555,427L527,428L526,416L525,415L522,415L521,416L520,415L518,414L519,390L519,374L516,358L515,352Z" /><path d="M76,368L79,370L80,371L80,373L78,372L78,370L77,369ZM74,378L75,381L77,384L76,383L74,381L74,379ZM57,368L59,369L60,370L58,369ZM56,349L58,350L60,352L61,351L62,353L59,353L56,350ZM49,349L51,350L52,349L53,350L54,351L51,352L50,351ZM46,348L48,347L49,349L47,348ZM32,157L46,161L57,164L67,167L94,175L92,203L86,225L83,236L89,251L101,271L116,293L147,339L155,354L157,362L159,366L160,369L157,370L154,371L152,375L151,377L151,380L149,383L146,386L145,391L146,394L148,394L147,400L143,400L98,395L97,391L97,389L97,384L95,376L92,373L90,369L87,365L83,365L81,363L82,361L80,356L75,356L71,353L68,348L66,346L64,344L60,342L55,340L48,339L47,336L47,332L47,328L48,322L46,320L47,316L43,312L41,307L40,304L39,300L37,295L34,290L35,286L36,285L39,281L38,277L33,275L32,271L32,266L31,263L32,261L34,256L35,259L34,261L37,264L39,265L38,260L36,257L36,254L39,252L36,250L35,251L34,253L32,255L29,252L27,249L28,246L28,243L27,239L24,236L22,230L21,224L21,218L23,212L23,208L23,204L21,199L18,194L19,190L25,182L27,178L29,174L31,165L30,162L32,158Z" /><path d="M832,241L835,237L837,238L836,240L836,243L836,246L840,248L841,251L843,255L847,259L849,261L839,268L832,242Z" /><path d="M813,263L814,261L817,263L815,265Z" /><path d="M301,575L303,573L306,569L304,564L307,564L310,567L316,569L320,571L321,575L323,576L327,580L326,582L322,585L318,586L314,587L311,590L310,592L306,591L304,587L304,581L302,577ZM287,549L289,547L292,550L297,549L299,550L302,552L301,555L298,555L293,556L291,552L288,550ZM287,558L288,557L290,556L291,558L289,558ZM280,549L284,550L284,553L281,553L281,551L280,550ZM274,545L275,543L277,542L281,543L286,543L286,545L283,546L279,545L276,545ZM254,534L259,533L261,532L263,536L265,538L267,541L264,542L260,540L257,539L255,536ZM223,524L224,522L229,520L231,520L233,522L232,526L229,527L223,525ZM213,528L214,526L216,525L217,527L214,529Z" /><path d="M483,192L523,192L556,191L568,192L570,196L569,198L569,203L573,208L578,211L579,213L582,216L586,219L587,222L586,226L584,229L584,232L581,234L578,236L574,236L572,239L574,242L575,248L573,250L572,253L568,255L568,259L566,260L565,259L563,257L556,256L531,257L504,258L494,256L492,254L494,250L493,248L493,246L492,244L492,241L491,238L490,236L489,235L488,233L489,231L489,229L488,226L486,225L486,223L485,220L484,216L483,215L482,211L480,208L482,206L482,204L483,202L483,198L481,197L481,193Z" /><path d="M612,334L612,331L614,329L618,330L622,332L623,328L622,325L624,324L629,322L628,318L630,315L631,312L633,312L636,313L636,311L638,311L641,310L645,312L646,313L649,310L652,310L654,311L655,308L657,305L658,304L661,307L664,307L666,305L667,300L669,299L672,294L672,290L675,289L678,289L682,287L683,285L681,284L681,281L683,279L686,280L688,279L691,280L693,285L698,285L701,287L704,286L708,286L710,287L713,285L716,283L717,287L721,289L722,292L722,294L722,296L724,298L725,301L727,302L730,306L732,307L733,308L730,315L725,318L723,322L722,324L719,326L717,329L711,331L708,334L693,335L680,336L667,337L658,338L642,340L631,340L623,344L607,346L610,344L612,342L612,340L611,338L612,335ZM606,346L605,345L606,344Z" /><path d="M834,277L834,275L836,278L835,277ZM770,253L812,245L832,242L844,267L850,269L849,276L842,279L839,281L838,278L837,277L838,274L837,273L836,272L835,271L835,273L833,275L831,273L830,269L829,268L830,267L832,267L830,265L828,264L827,263L829,262L827,260L826,262L827,259L828,257L827,256L827,252L828,250L829,249L830,245L828,247L826,250L825,248L826,251L824,250L824,252L823,254L821,253L822,255L824,258L824,260L824,262L824,265L825,269L828,273L828,275L830,278L828,278L824,277L820,274L821,277L818,275L814,276L813,271L814,269L815,267L814,261L811,262L809,260L806,260L806,257L803,256L801,256L800,254L798,251L797,250L795,250L791,251L788,252L789,253L786,254L783,253L778,257L775,260L773,264Z" /><path d="M667,129L671,130L669,131L668,130ZM653,131L655,131L654,132ZM652,136L653,134L653,132L654,134L654,136L653,137ZM646,147L648,147L648,149L647,148ZM636,137L637,139L636,138ZM642,224L647,215L650,208L650,201L648,192L644,184L643,179L643,174L643,170L645,163L645,157L647,154L648,152L651,151L652,148L654,145L653,150L654,151L655,155L656,149L655,155L657,153L657,148L657,143L659,141L663,140L662,139L661,134L662,132L665,130L671,132L674,133L677,136L681,137L686,137L688,140L691,144L688,145L690,148L691,151L691,155L691,160L689,162L687,167L685,169L684,173L685,176L687,176L690,174L691,173L692,171L692,169L694,168L697,166L701,166L704,169L707,178L710,187L710,192L710,196L708,199L707,197L706,195L706,197L704,199L704,203L702,209L701,211L699,213L697,216L692,219L675,220L647,223ZM592,91L598,86L601,84L603,83L602,85L601,87L596,90L593,92ZM576,121L580,119L585,115L588,114L594,112L598,110L600,106L603,104L606,101L615,98L616,99L613,100L610,104L608,106L607,109L606,113L608,112L610,111L614,110L617,111L619,113L621,116L623,118L627,119L630,119L632,118L634,118L635,117L637,117L642,113L650,112L656,110L659,111L659,115L661,115L663,116L666,116L668,116L670,114L673,113L674,118L672,121L674,120L675,122L678,124L680,123L682,121L684,124L682,125L678,125L671,126L668,125L666,125L665,128L664,129L662,127L658,125L654,125L652,127L648,128L647,129L643,129L641,130L640,133L638,135L636,136L636,134L638,132L636,133L633,134L631,137L631,134L630,136L627,140L624,146L622,150L620,148L621,144L618,145L619,142L618,138L617,137L615,135L614,134L611,132L608,132L605,131L597,129L579,122L577,121Z" /><path d="M635,485L637,485L636,486ZM629,485L631,485L633,485L631,485ZM625,486L627,485L626,486ZM622,486L624,486L622,486ZM580,426L580,423L582,423L582,420L580,420L581,416L579,417L581,416L579,416L580,413L579,411L581,411L581,409L582,408L581,405L582,404L584,403L584,401L585,400L584,399L587,396L588,395L590,391L589,388L590,389L590,387L589,386L590,387L591,385L591,383L595,382L608,380L633,379L633,399L633,428L634,463L637,482L635,483L633,482L628,482L625,482L619,484L618,483L617,486L615,487L613,485L612,482L610,480L608,477L609,474L610,471L598,470L575,471L574,468L573,466L576,465L575,463L576,462L577,459L576,458L578,455L579,453L580,452L582,449L581,447L583,447L583,445L581,444L585,444L586,442L585,439L582,438L584,438L582,436L583,434L581,435L583,433L581,430L582,428L580,427Z" /><path d="M195,38L229,45L269,52L306,57L341,61L371,64L365,132L363,153L335,150L316,148L285,144L269,142L264,141L254,140L252,151L250,148L248,144L246,146L244,148L242,148L238,147L236,147L234,146L232,146L230,147L227,147L224,148L221,145L221,142L219,138L216,136L217,133L216,130L214,127L214,124L214,122L214,119L212,118L211,116L208,119L206,120L204,119L202,117L203,114L205,112L206,109L206,106L206,104L207,102L208,97L210,94L208,94L205,93L205,91L203,92L202,88L201,85L199,81L198,80L196,78L193,73L193,71L194,70L193,67L192,64L191,55L192,53Z" /><path d="M873,109L873,106L873,103L875,102L882,114L889,138L890,140L894,144L896,148L895,152L892,155L891,157L882,160L869,161L868,157L869,155L868,150L868,145L868,142L869,138L869,135L870,131L869,127L870,125L871,123L873,121L874,118L872,115L873,111L872,109Z" /><path d="M885,192L887,191L886,192ZM885,196L886,197L885,196ZM883,195L884,194L883,195ZM856,214L856,216L854,218L853,217L854,216ZM756,197L761,191L765,187L767,184L767,181L765,179L764,175L764,172L772,169L778,168L785,168L790,168L795,167L799,165L801,162L804,159L807,158L806,152L805,150L806,149L804,148L802,146L805,142L807,140L809,137L811,132L815,127L820,122L824,121L838,117L845,118L846,120L846,124L848,128L849,132L848,137L850,141L850,145L851,146L854,147L857,163L857,172L859,189L862,199L861,205L860,208L862,206L865,205L867,205L869,203L875,202L879,199L881,196L882,197L883,198L886,198L888,196L879,204L870,211L864,213L858,215L856,214L856,212L857,206L842,201L840,199L838,199L836,198L834,193L833,191L829,190L822,190L799,195L771,200L757,203Z" /><path d="M708,219L708,217L708,219ZM675,222L697,218L700,218L704,220L708,221L712,223L717,222L722,220L726,219L730,216L733,212L740,208L749,235L747,237L749,241L749,244L748,248L748,251L748,253L747,256L747,259L744,262L742,265L739,266L737,267L735,270L734,273L734,275L733,277L732,278L731,276L729,276L727,281L728,285L727,288L723,290L721,289L717,287L716,283L713,285L710,287L708,286L704,286L701,287L698,285L693,285L691,280L688,279L686,280L683,279L681,270L676,226Z" /><path d="M70,69L71,71L75,72L78,77L79,81L78,84L82,88L84,89L87,90L92,88L97,89L99,90L102,93L106,93L110,92L114,94L117,94L123,93L127,92L133,94L137,93L168,100L169,105L172,106L173,109L171,113L168,117L166,120L164,123L162,126L159,129L156,132L156,136L157,137L158,140L158,142L158,144L156,147L147,187L120,181L99,176L82,172L65,167L51,163L41,160L31,156L31,153L31,149L33,142L32,137L36,133L38,129L40,127L46,116L48,109L52,101L53,97L57,88L59,83L61,78L61,74L63,71L65,70L66,69L68,69Z" /><path d="M602,357L605,354L603,351L606,351L606,349L606,346L609,345L632,344L635,340L648,339L659,338L671,337L685,336L698,335L709,333L716,332L739,329L744,329L744,332L743,334L741,336L737,340L735,340L733,342L729,345L727,344L724,346L722,350L719,352L717,353L715,356L708,358L706,361L706,363L703,364L690,372L675,374L656,376L632,377L608,380L595,380L597,378L597,375L596,374L597,371L595,372L598,371L598,368L600,368L601,366L599,365L600,363L603,362L602,359L603,358Z" /><path d="M195,198L225,203L243,206L240,228L256,231L271,243L266,284L262,311L250,321L225,317L186,311L177,291L179,277L187,237L190,220Z" /><path d="M842,279L849,276L848,280L846,282L845,287L844,292L844,295L841,299L839,294L840,289L841,284L842,281ZM736,308L736,310L738,312L740,314L744,314L746,313L748,312L754,311L755,309L757,309L761,305L765,304L765,302L764,300L765,296L768,292L768,289L771,286L772,282L774,279L780,279L781,275L782,271L786,268L788,266L791,262L790,260L791,257L795,257L801,256L804,256L806,258L806,260L811,261L813,262L815,265L814,268L812,270L812,274L815,276L817,274L819,277L823,278L825,278L828,281L831,282L832,285L832,288L830,288L826,286L822,284L821,283L826,287L828,289L831,290L833,291L834,292L834,295L833,297L835,299L836,302L834,304L830,301L828,299L825,299L828,301L829,302L833,304L835,304L836,303L840,304L843,305L846,311L827,315L804,319L771,325L759,327L744,329L739,329L716,332L709,333L712,331L718,329L720,326L722,323L724,321L726,317L730,315Z" /><path d="M92,50L93,48L94,50L92,50ZM96,23L97,22L96,24ZM94,30L96,27L97,28L97,30L95,30L96,31L96,34L98,36L97,38L95,36L95,32ZM94,17L95,18L96,19L95,18ZM90,21L92,21L97,21L95,24L93,26L91,24L90,21ZM181,35L176,54L168,91L168,95L167,98L159,98L136,94L132,93L126,93L121,93L117,94L112,94L109,93L105,93L101,93L98,90L95,89L91,88L86,89L83,89L79,87L78,84L79,80L78,75L73,72L71,70L68,68L64,68L63,66L64,62L65,64L67,58L66,57L65,52L67,53L68,51L66,50L65,51L66,42L67,33L66,31L65,27L65,23L66,19L69,20L72,23L74,25L80,28L82,29L86,31L89,31L91,33L91,35L91,33L93,32L92,34L94,33L93,36L93,38L91,39L88,41L83,47L85,47L89,42L92,40L95,38L94,42L94,44L92,46L92,49L91,51L90,49L89,53L88,54L87,50L86,52L88,55L90,53L91,51L93,51L95,49L95,47L95,44L97,40L100,37L99,33L98,32L98,35L97,33L98,31L99,30L98,27L97,25L99,26L101,24L101,20L99,20L98,17L98,15L108,17L128,22L155,29L164,31Z" /><path d="M632,144L632,142L634,142L633,145ZM626,148L627,149L626,148ZM575,111L576,109L576,111ZM572,113L574,112L573,113ZM570,111L572,110L573,111L572,113L571,112L570,111ZM570,116L573,114L574,115L572,115L571,116L570,117ZM552,119L557,118L562,116L564,115L567,113L569,113L569,117L568,121L571,118L575,120L577,121L579,122L597,129L604,131L608,132L611,132L614,134L615,135L617,137L618,138L619,142L618,144L621,144L620,148L622,150L622,153L619,155L618,158L617,162L618,163L621,161L623,156L625,155L626,152L629,148L631,145L631,147L630,151L630,153L628,155L627,161L625,168L625,172L623,174L624,180L622,187L622,194L622,197L623,201L624,206L611,210L594,211L578,211L573,208L569,203L569,198L570,196L568,192L567,189L566,186L564,180L559,177L556,175L555,172L550,170L548,167L544,166L541,163L541,160L541,157L541,153L542,150L543,148L541,145L539,144L542,138L544,135L547,135L547,120L549,119L550,118Z" /><path d="M360,198L395,200L423,202L450,203L456,207L459,207L461,206L465,206L467,206L471,207L472,208L476,209L479,211L480,213L482,215L484,216L484,218L485,222L487,225L488,228L489,230L489,232L488,234L490,237L491,241L492,243L492,245L493,247L493,250L493,253L493,256L494,258L496,258L495,260L497,264L499,265L500,270L485,271L442,270L403,268L381,244L356,242Z" /><path d="M724,368L731,364L735,362L757,359L760,361L766,363L782,363L795,369L809,380L804,386L802,390L801,396L799,399L796,402L794,403L795,404L793,407L789,408L790,410L788,412L785,414L781,416L780,417L779,421L776,421L775,426L774,428L771,427L769,425L768,421L767,419L763,417L762,414L761,413L760,410L758,407L754,405L753,404L750,402L750,399L747,397L744,396L743,393L737,390L735,387L733,384L731,382L729,379L725,378L720,375L720,373L724,369Z" /><path d="M168,100L169,97L168,94L173,68L178,49L190,37L191,55L192,64L193,67L194,70L193,71L194,73L196,78L198,80L199,81L201,85L202,88L203,92L205,91L205,93L208,94L210,94L208,97L207,102L206,104L206,106L206,109L205,112L203,114L202,117L204,119L206,120L208,119L211,116L212,118L214,119L214,122L214,124L214,127L216,130L217,133L216,136L219,138L221,142L221,145L223,148L227,147L230,147L232,146L234,146L236,147L238,147L242,148L244,148L246,146L248,144L250,148L252,151L249,169L245,193L225,203L198,198L186,196L174,194L155,148L157,146L157,143L159,141L158,139L155,137L155,134L157,132L160,127L163,125L164,122L167,120L168,116L171,112L172,108L171,106L169,103Z" /><path d="M99,176L120,181L147,187L179,194L188,196L189,225L180,271L178,286L173,308L170,326L166,329L164,326L162,325L159,325L157,328L158,331L157,334L156,336L156,339L156,343L155,348L147,339L116,293L101,271L89,251L83,236L86,225L92,203Z" /><path d="M844,116L857,113L873,109L873,112L873,117L874,119L873,121L871,124L868,126L868,129L869,132L868,136L868,139L867,143L868,148L868,153L869,156L868,158L870,161L857,164L855,154L852,146L850,147L850,142L849,137L848,134L848,130L846,125L845,122L845,118Z" /><path d="M628,489L629,491L629,494L629,496L629,494L629,492ZM619,490L622,487L621,489L622,490L619,490ZM597,513L599,513L598,514ZM593,514L595,514L593,514ZM568,503L571,502L573,503L573,505L572,506L567,504ZM527,428L555,427L580,427L581,428L581,430L583,433L581,435L583,434L582,436L584,438L582,438L585,439L586,441L585,444L581,444L583,445L583,447L581,447L582,449L580,452L579,453L578,454L576,457L577,459L576,462L575,463L576,465L573,466L574,468L575,471L598,470L610,471L609,474L608,477L610,480L612,482L613,485L615,487L612,489L612,491L609,493L611,494L614,494L614,492L617,490L619,493L621,492L619,494L620,497L618,497L617,498L617,500L614,500L615,501L614,503L616,504L617,505L620,505L623,506L625,509L626,511L624,513L622,512L620,514L621,512L621,509L619,511L615,508L609,507L603,513L602,511L601,508L599,510L598,508L596,508L596,510L594,511L592,513L591,514L588,512L584,511L582,509L584,509L585,510L583,506L581,507L579,506L577,502L575,500L571,501L571,499L569,498L567,499L564,500L566,501L567,502L562,505L550,501L543,500L535,501L531,500L532,498L534,495L535,492L535,489L535,485L534,482L536,480L537,477L538,474L538,472L537,469L535,467L535,464L533,462L532,461L532,459L531,456L530,453L527,451Z" /><path d="M897,180L899,183L897,183L896,181L896,184L896,182ZM894,185L895,184L894,183L895,185ZM893,193L893,191L894,193ZM888,190L888,188L885,177L892,176L894,178L896,180L895,179L894,180L894,182L894,185L893,188L888,191Z" />
+                    </clipPath>
+                    <filter id="heat-blur" x="-10%" y="-10%" width="120%" height="120%">
+                      <feGaussianBlur stdDeviation="24" />
+                    </filter>
+                  </defs>
+                  <use href="#us-states-geom" fill="var(--map-land)" stroke="var(--map-stroke)" stroke-width="1" stroke-linejoin="round" />
+                  <g id="demo-heat-group" clip-path="url(#us-clip)" filter="url(#heat-blur)"></g>
+                  <use href="#us-states-geom" fill="none" stroke="var(--map-stroke)" stroke-width="0.9" stroke-opacity="0.7" pointer-events="none" />
+                  <g id="demo-cities"></g>
+                </svg>
+              </div>
+
+              <div id="demo-readout" class="demo-city-readout" aria-live="polite"></div>
+              <div id="demo-legends" class="demo-legends"></div>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="card">
-        <h3>Crime <span class="pill pill-live">live</span></h3>
-        <p>Real violent- and property-crime rates from the FBI Crime Data Explorer, with genuine 2020–2025 year-by-year history.</p>
+    </section>
+
+    <!-- Tabbed Capabilities -->
+    <section id="capabilities" class="alt">
+      <div class="wrap">
+        <span class="eyebrow">Capabilities</span>
+        <h2>Built for visual scouting and spreadsheet rigor</h2>
+        <p class="prose">
+          Start visually on the map, then pivot to the exact same datasets in a multi-column sortable table, custom weighted blend, or local MCP agent — without leaving your browser.
+        </p>
+
+        <div class="tab-bar" role="tablist" aria-label="Product capabilities">
+          <button type="button" role="tab" class="tab-btn" id="cap-tab-map" aria-selected="true" aria-controls="cap-panel-map">Simple Map</button>
+          <button type="button" role="tab" class="tab-btn" id="cap-tab-adv" aria-selected="false" aria-controls="cap-panel-adv">Advanced Table &amp; Blends</button>
+          <button type="button" role="tab" class="tab-btn" id="cap-tab-mcp" aria-selected="false" aria-controls="cap-panel-mcp">Local MCP &amp; BYOK Chat</button>
+          <button type="button" role="tab" class="tab-btn" id="cap-tab-data" aria-selected="false" aria-controls="cap-panel-data">Honest Public Data</button>
+        </div>
+
+        <div id="cap-panel-map" role="tabpanel" aria-labelledby="cap-tab-map" class="tab-panel">
+          <h3>Multi-layer visual stacking without guesswork</h3>
+          <p class="prose">Every layer renders as its own independent interpolated gradient on a shared 512-city US canvas. Nothing is silently averaged together behind your back.</p>
+          <div class="feature-grid">
+            <div class="feature-box">
+              <h3>Preview before you stack</h3>
+              <p>Filter all 41 datasets by topic or keyword, preview any layer live on the map, then commit it to your stack.</p>
+            </div>
+            <div class="feature-box">
+              <h3>Order, opacity &amp; scale invert</h3>
+              <p>Reorder layers, dial per-layer opacity, and flip any scale so dark marks what you want to maximize alongside risks you want to avoid.</p>
+            </div>
+            <div class="feature-box">
+              <h3>Fast keyboard &amp; mobile flow</h3>
+              <p>Press <code class="mono">/</code> to jump to city search, navigate markers with arrow keys, and compare up to 4 cities side by side.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="cap-panel-adv" role="tabpanel" aria-labelledby="cap-tab-adv" class="tab-panel" hidden>
+          <h3>Power-user table, filters, and CSV export at <code class="mono">/advanced</code></h3>
+          <p class="prose">Switch to the full comparison table with URL-synced city and year state so links stay shareable between views.</p>
+          <div class="feature-grid">
+            <div class="feature-box">
+              <h3>Multi-column tie-break sort</h3>
+              <p>Click a column header to sort; Shift-click additional columns to add independent tie-break keys without inventing fake composite numbers.</p>
+            </div>
+            <div class="feature-box">
+              <h3>Threshold filters &amp; CSV export</h3>
+              <p>Apply min/max bounds across any active columns via client-side SQLite and export the filtered result straight to CSV.</p>
+            </div>
+            <div class="feature-box">
+              <h3>Custom blends &amp; formula tuning</h3>
+              <p>Define an explicit weighted blend across 2+ layers or tune the grass allergy formula live — always clearly marked with <code class="mono">*</code>.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="cap-panel-mcp" role="tabpanel" aria-labelledby="cap-tab-mcp" class="tab-panel" hidden>
+          <h3>Ask questions in plain language — locally or BYOK</h3>
+          <p class="prose">Both the in-app chat and the local stdio MCP server call the exact same read-only dataset query functions the map uses.</p>
+          <div class="feature-grid">
+            <div class="feature-box">
+              <h3>Local stdio MCP server</h3>
+              <p>Connect Claude Desktop, Claude Code, or any MCP agent directly to your local checkout — zero hosting, zero secrets.</p>
+            </div>
+            <div class="feature-box">
+              <h3>Bring-your-own-key chat</h3>
+              <p>Optional in-browser chat supporting Anthropic, OpenAI, and Google keys. Keys stay in your browser session and are never stored server-side.</p>
+            </div>
+            <div class="feature-box">
+              <h3>Deterministic data answers</h3>
+              <p>The model reads real values, coverage stats, and methodology notes from the SQLite store rather than guessing from training memory.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="cap-panel-data" role="tabpanel" aria-labelledby="cap-tab-data" class="tab-panel" hidden>
+          <h3>Zero fabricated values, documented per dataset</h3>
+          <p class="prose">Every single dataset ships with a companion <code class="mono">data/*-methodology.md</code> recording source URL, vintage, exact city coverage, and known gaps.</p>
+          <div class="feature-grid">
+            <div class="feature-box">
+              <h3>Explicit “No data” cells</h3>
+              <p>When an agency omits a city (such as FBI crime gaps), MapStack displays explicit “No data” instead of interpolating fake numbers.</p>
+            </div>
+            <div class="feature-box">
+              <h3>Real multi-year history</h3>
+              <p>Where agencies publish real historical series, the year selector switches vintages without backfilling missing years.</p>
+            </div>
+            <div class="feature-box">
+              <h3>One shared TypeScript contract</h3>
+              <p>Adding a 42nd dataset requires implementing one <code class="mono">Dataset</code> object — map, table, insights, filters, CSV, and MCP pick it up automatically.</p>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="card">
-        <h3>Electoral competitiveness <span class="pill pill-live">live</span></h3>
-        <p>Real 2024 county election margins (MEDSL) — competitiveness, deliberately not a left/right lean score. A real "TOTAL VOTES CAST" sentinel-row bug in WI/SC's raw data was found and fixed, not papered over.</p>
+    </section>
+
+    <!-- Architecture & Trust -->
+    <section id="architecture">
+      <div class="wrap">
+        <span class="eyebrow">Architecture &amp; trust</span>
+        <h2>How the data flows from public agencies to your screen</h2>
+        <p class="prose">
+          Everything ships as a static Next.js app plus a prebuilt SQLite database loaded via WebAssembly — no backend database, no user accounts, and no proprietary data brokers.
+        </p>
+
+        <div class="arch-card">
+          <svg viewBox="0 0 980 180" style="width:100%;min-width:620px;height:auto;display:block" role="img" aria-label="Architecture diagram: 41 Public Agencies feed the Typed Dataset Contract, which compiles to static SQLite WASM and the Canvas Renderer, powering both the Web App and Local MCP/Chat">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)" />
+              </marker>
+            </defs>
+            <!-- Box 1 -->
+            <rect x="8" y="24" width="208" height="132" rx="12" fill="var(--bg)" stroke="var(--border)" stroke-width="1.5" />
+            <text x="24" y="54" fill="var(--secondary)" font-size="11" font-weight="700" letter-spacing="0.06em">1. PUBLIC SOURCES</text>
+            <text x="24" y="80" fill="var(--ink)" font-size="15" font-weight="700">41 Agency Datasets</text>
+            <text x="24" y="104" fill="var(--neutral)" font-size="12">CDC, EPA, FBI, FEMA,</text>
+            <text x="24" y="122" fill="var(--neutral)" font-size="12">NOAA, Census, BLS, BEA,</text>
+            <text x="24" y="140" fill="var(--neutral)" font-size="12">FCC, Zillow, USDA, USGS</text>
+
+            <line x1="216" y1="90" x2="254" y2="90" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow)" />
+
+            <!-- Box 2 -->
+            <rect x="260" y="24" width="212" height="132" rx="12" fill="var(--bg)" stroke="var(--border)" stroke-width="1.5" />
+            <text x="276" y="54" fill="var(--secondary)" font-size="11" font-weight="700" letter-spacing="0.06em">2. DATASET CONTRACT</text>
+            <text x="276" y="80" fill="var(--ink)" font-size="15" font-weight="700">512-City Spine</text>
+            <text x="276" y="104" fill="var(--neutral)" font-size="12">0–100 scale + detail text</text>
+            <text x="276" y="122" fill="var(--neutral)" font-size="12">Explicit null for gaps</text>
+            <text x="276" y="140" fill="var(--neutral)" font-size="12">data/*-methodology.md</text>
+
+            <line x1="472" y1="90" x2="510" y2="90" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow)" />
+
+            <!-- Box 3 -->
+            <rect x="516" y="24" width="212" height="132" rx="12" fill="var(--bg)" stroke="var(--border)" stroke-width="1.5" />
+            <text x="532" y="54" fill="var(--secondary)" font-size="11" font-weight="700" letter-spacing="0.06em">3. CLIENT ENGINE</text>
+            <text x="532" y="80" fill="var(--ink)" font-size="15" font-weight="700">SQLite WASM + Canvas</text>
+            <text x="532" y="104" fill="var(--neutral)" font-size="12">Float32Array IDW grids</text>
+            <text x="532" y="122" fill="var(--neutral)" font-size="12">Instant filter, sort &amp; CSV</text>
+            <text x="532" y="140" fill="var(--neutral)" font-size="12">Zero server round-trips</text>
+
+            <line x1="728" y1="90" x2="766" y2="90" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow)" />
+
+            <!-- Box 4 -->
+            <rect x="772" y="24" width="200" height="132" rx="12" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5" />
+            <text x="788" y="54" fill="var(--primary)" font-size="11" font-weight="700" letter-spacing="0.06em">4. SURFACES</text>
+            <text x="788" y="80" fill="var(--ink)" font-size="15" font-weight="700">Web + Local Agents</text>
+            <text x="788" y="104" fill="var(--neutral)" font-size="12">Simple Map &amp; /advanced</text>
+            <text x="788" y="122" fill="var(--neutral)" font-size="12">Local stdio MCP server</text>
+            <text x="788" y="140" fill="var(--neutral)" font-size="12">Optional BYOK AI chat</text>
+          </svg>
+        </div>
+
+        <div class="trust-strip">
+          <div class="trust-item">
+            <strong>87 MB static SQLite WASM</strong>
+            <span>Prebuilt database loads client-side with zero backend server, zero telemetry, and no login required.</span>
+          </div>
+          <div class="trust-item">
+            <strong>&lt;4 ms canvas IDW grids</strong>
+            <span>Float32Array heatmaps compute locally; opacity &amp; scale inversion update instantly without recomputing grids.</span>
+          </div>
+          <div class="trust-item">
+            <strong>BYOK stays in-browser</strong>
+            <span>Optional AI chat keys go straight from your browser to Anthropic, OpenAI, or Google — never persisted server-side.</span>
+          </div>
+          <div class="trust-item">
+            <strong>MIT open source &amp; auditable</strong>
+            <span>Every dataset links to its live agency source plus <code class="mono">data/*-methodology.md</code>; plug in private layers via one TS contract.</span>
+          </div>
+        </div>
       </div>
-      <div class="card">
-        <h3>Historic site access <span class="pill pill-live">live</span></h3>
-        <p>National Register of Historic Places, joined by a live server-side spatial radius query — one HTTP call per city, no bulk download.</p>
+    </section>
+
+    <!-- Quickstart & MCP Setup -->
+    <section id="quickstart" class="alt">
+      <div class="wrap">
+        <span class="eyebrow">Quickstart</span>
+        <h2>Self-host or connect MCP in 60 seconds</h2>
+        <p class="prose">
+          Run the full Next.js app locally in 3 commands, or wire the read-only stdio MCP server into Claude Desktop or Claude Code.
+          <span style="display:block;margin-top:4px;font-size:0.875rem;color:var(--muted)">Prerequisites: Node 22+ · pnpm 8+ · zero API keys required.</span>
+        </p>
+
+        <div class="tab-bar" role="tablist" aria-label="Quickstart options">
+          <button type="button" role="tab" class="tab-btn" id="qs-tab-local" aria-selected="true" aria-controls="qs-panel-local">Run locally (3 commands)</button>
+          <button type="button" role="tab" class="tab-btn" id="qs-tab-mcp" aria-selected="false" aria-controls="qs-panel-mcp">Claude Desktop / MCP config</button>
+        </div>
+
+        <div id="qs-panel-local" role="tabpanel" aria-labelledby="qs-tab-local">
+          <div class="code-wrap">
+            <div class="code-head">
+              <span class="mono">bash — local development</span>
+              <button type="button" class="copy-btn" data-copy-target="code-local">Copy snippet</button>
+            </div>
+            <pre id="code-local"><code><span class="c-com"># 1. Clone the repository</span>
+git clone https://github.com/mdostal/mapstack-us.git &amp;&amp; cd mapstack-us
+<span class="c-com"># 2. Install dependencies</span>
+pnpm install
+<span class="c-com"># 3. Start local dev server (http://localhost:3000/mapstack)</span>
+pnpm dev</code></pre>
+          </div>
+          <p class="scroll-hint">Swipe horizontally to read full commands →</p>
+        </div>
+
+        <div id="qs-panel-mcp" role="tabpanel" aria-labelledby="qs-tab-mcp" hidden>
+          <div class="code-wrap">
+            <div class="code-head">
+              <span class="mono">claude_desktop_config.json — read-only local MCP</span>
+              <button type="button" class="copy-btn" data-copy-target="code-mcp">Copy JSON</button>
+            </div>
+            <pre id="code-mcp"><code>{
+  <span class="c-key">"mcpServers"</span>: {
+    <span class="c-key">"mapstack-us"</span>: {
+      <span class="c-key">"command"</span>: <span class="c-str">"pnpm"</span>,
+      <span class="c-key">"args"</span>: [<span class="c-str">"--dir"</span>, <span class="c-str">"/path/to/mapstack-us"</span>, <span class="c-str">"mcp"</span>]
+    }
+  }
+}</code></pre>
+          </div>
+          <p class="scroll-hint">Swipe horizontally to read full config →</p>
+        </div>
       </div>
-      <div class="card">
-        <h3>Superfund site density <span class="pill pill-live">live</span></h3>
-        <p>EPA Superfund sites near each city — correctly labeled as a "Parish" in Louisiana instead of assuming "County" everywhere.</p>
+    </section>
+
+    <!-- Collapsible, Filterable 41-Dataset Source Directory -->
+    <section id="sources">
+      <div class="wrap">
+        <span class="eyebrow">Every dataset, named</span>
+        <h2>All 41 real public datasets &amp; agency sources</h2>
+        <p class="prose">
+          Filter by topic or search by dataset or agency. Every link goes straight to the live public source — full coverage numbers and methodology notes live in <code class="mono">data/*-methodology.md</code> and the in-app <a href="https://tools.mdostal.com/mapstack/sources" target="_blank" rel="noreferrer">/sources</a> view.
+        </p>
+
+        <div class="sources-toolbar">
+          <div class="filter-pills" role="group" aria-label="Filter datasets by topic">
+            <button type="button" class="pill-btn" data-filter="all" aria-pressed="true">All (41)</button>
+            <button type="button" class="pill-btn" data-filter="health-env" aria-pressed="false">Health &amp; Env</button>
+            <button type="button" class="pill-btn" data-filter="climate-hazards" aria-pressed="false">Climate</button>
+            <button type="button" class="pill-btn" data-filter="safety-civic" aria-pressed="false">Safety</button>
+            <button type="button" class="pill-btn" data-filter="cost-economy" aria-pressed="false">Cost &amp; Tax</button>
+            <button type="button" class="pill-btn" data-filter="community-transit" aria-pressed="false">Community</button>
+          </div>
+          <div>
+            <label for="source-search" class="skip-link">Search 41 dataset sources</label>
+            <input id="source-search" class="source-search" type="search" placeholder="Search datasets or agencies…" />
+          </div>
+        </div>
+
+        <ul id="source-list" class="source-list">
+          <li class="source-row" data-domain="health-env" data-search="allergy severity ported from allergy locator&#x27;s validated grass model + köppen-zone climate modeling "><span class="ds-meta"><span class="ds-label">Allergy severity</span><span class="ds-tag">Health &amp; Env</span></span><span class="ds-src"><a href="https://github.com/mdostal/mapstack-us" target="_blank" rel="noreferrer" aria-label="Allergy severity — source: Ported from Allergy Locator&#x27;s validated grass model + Köppen-zone climate modeling">Ported from Allergy Locator&#x27;s validated grass model + Köppen-zone climate modeling</a></span></li>
+          <li class="source-row" data-domain="safety-civic" data-search="crime fbi crime data explorer "><span class="ds-meta"><span class="ds-label">Crime</span><span class="ds-tag">Safety</span></span><span class="ds-src"><a href="https://cde.ucr.cjis.gov/" target="_blank" rel="noreferrer" aria-label="Crime — source: FBI Crime Data Explorer">FBI Crime Data Explorer</a></span></li>
+          <li class="source-row source-extra" data-domain="health-env" data-search="care access curated hospital facility lists, ported from allergy locator "><span class="ds-meta"><span class="ds-label">Care access</span><span class="ds-tag">Health &amp; Env</span></span><span class="ds-src"><a href="https://github.com/mdostal/mapstack-us" target="_blank" rel="noreferrer" aria-label="Care access — source: Curated hospital facility lists, ported from Allergy Locator">Curated hospital facility lists, ported from Allergy Locator</a></span></li>
+          <li class="source-row" data-domain="climate-hazards" data-search="natural hazard risk fema national risk index "><span class="ds-meta"><span class="ds-label">Natural hazard risk</span><span class="ds-tag">Climate</span></span><span class="ds-src"><a href="https://hazards.fema.gov/nri/data-resources" target="_blank" rel="noreferrer" aria-label="Natural hazard risk — source: FEMA National Risk Index">FEMA National Risk Index</a></span></li>
+          <li class="source-row source-extra" data-domain="safety-civic" data-search="social vulnerability cdc/atsdr svi "><span class="ds-meta"><span class="ds-label">Social vulnerability</span><span class="ds-tag">Safety</span></span><span class="ds-src"><a href="https://www.atsdr.cdc.gov/place-health/php/svi/svi-data-documentation-download.html" target="_blank" rel="noreferrer" aria-label="Social vulnerability — source: CDC/ATSDR SVI">CDC/ATSDR SVI</a></span></li>
+          <li class="source-row" data-domain="community-transit" data-search="health outcomes cdc places "><span class="ds-meta"><span class="ds-label">Health outcomes</span><span class="ds-tag">Community</span></span><span class="ds-src"><a href="https://www.cdc.gov/places/" target="_blank" rel="noreferrer" aria-label="Health outcomes — source: CDC PLACES">CDC PLACES</a></span></li>
+          <li class="source-row source-extra" data-domain="health-env" data-search="food access usda ers food access research atlas "><span class="ds-meta"><span class="ds-label">Food access</span><span class="ds-tag">Health &amp; Env</span></span><span class="ds-src"><a href="https://www.ers.usda.gov/data-products/food-access-research-atlas" target="_blank" rel="noreferrer" aria-label="Food access — source: USDA ERS Food Access Research Atlas">USDA ERS Food Access Research Atlas</a></span></li>
+          <li class="source-row" data-domain="cost-economy" data-search="housing supply zillow research data "><span class="ds-meta"><span class="ds-label">Housing supply</span><span class="ds-tag">Cost &amp; Tax</span></span><span class="ds-src"><a href="https://www.zillow.com/research/data/" target="_blank" rel="noreferrer" aria-label="Housing supply — source: Zillow Research Data">Zillow Research Data</a></span></li>
+          <li class="source-row source-extra" data-domain="cost-economy" data-search="housing market speed zillow research data "><span class="ds-meta"><span class="ds-label">Housing market speed</span><span class="ds-tag">Cost &amp; Tax</span></span><span class="ds-src"><a href="https://www.zillow.com/research/data/" target="_blank" rel="noreferrer" aria-label="Housing market speed — source: Zillow Research Data">Zillow Research Data</a></span></li>
+          <li class="source-row source-extra" data-domain="safety-civic" data-search="traffic safety county health rankings &amp; roadmaps "><span class="ds-meta"><span class="ds-label">Traffic safety</span><span class="ds-tag">Safety</span></span><span class="ds-src"><a href="https://www.countyhealthrankings.org/" target="_blank" rel="noreferrer" aria-label="Traffic safety — source: County Health Rankings &amp; Roadmaps">County Health Rankings &amp; Roadmaps</a></span></li>
+          <li class="source-row source-extra" data-domain="community-transit" data-search="transit access fta national transit database "><span class="ds-meta"><span class="ds-label">Transit access</span><span class="ds-tag">Community</span></span><span class="ds-src"><a href="https://www.transit.dot.gov/ntd" target="_blank" rel="noreferrer" aria-label="Transit access — source: FTA National Transit Database">FTA National Transit Database</a></span></li>
+          <li class="source-row source-extra" data-domain="community-transit" data-search="walkability epa national walkability index "><span class="ds-meta"><span class="ds-label">Walkability</span><span class="ds-tag">Community</span></span><span class="ds-src"><a href="https://www.epa.gov/smartgrowth/smart-location-mapping" target="_blank" rel="noreferrer" aria-label="Walkability — source: EPA National Walkability Index">EPA National Walkability Index</a></span></li>
+          <li class="source-row source-extra" data-domain="community-transit" data-search="park access trust for public land parkserve "><span class="ds-meta"><span class="ds-label">Park access</span><span class="ds-tag">Community</span></span><span class="ds-src"><a href="https://parkserve.tpl.org" target="_blank" rel="noreferrer" aria-label="Park access — source: Trust for Public Land ParkServe">Trust for Public Land ParkServe</a></span></li>
+          <li class="source-row source-extra" data-domain="community-transit" data-search="electoral competitiveness mit election data + science lab "><span class="ds-meta"><span class="ds-label">Electoral competitiveness</span><span class="ds-tag">Community</span></span><span class="ds-src"><a href="https://electionlab.mit.edu/" target="_blank" rel="noreferrer" aria-label="Electoral competitiveness — source: MIT Election Data + Science Lab">MIT Election Data + Science Lab</a></span></li>
+          <li class="source-row source-extra" data-domain="community-transit" data-search="broadband access county health rankings (census acs republication)"><span class="ds-meta"><span class="ds-label">Broadband access</span><span class="ds-tag">Community</span></span><span class="ds-src"><a href="https://www.countyhealthrankings.org/" target="_blank" rel="noreferrer" aria-label="Broadband access — source: County Health Rankings">County Health Rankings</a> <span class="src-note">(Census ACS republication)</span></span></li>
+          <li class="source-row source-extra" data-domain="cost-economy" data-search="median household income county health rankings (census acs republication)"><span class="ds-meta"><span class="ds-label">Median household income</span><span class="ds-tag">Cost &amp; Tax</span></span><span class="ds-src"><a href="https://www.countyhealthrankings.org/" target="_blank" rel="noreferrer" aria-label="Median household income — source: County Health Rankings">County Health Rankings</a> <span class="src-note">(Census ACS republication)</span></span></li>
+          <li class="source-row source-extra" data-domain="cost-economy" data-search="housing affordability county health rankings (census acs republication)"><span class="ds-meta"><span class="ds-label">Housing affordability</span><span class="ds-tag">Cost &amp; Tax</span></span><span class="ds-src"><a href="https://www.countyhealthrankings.org/" target="_blank" rel="noreferrer" aria-label="Housing affordability — source: County Health Rankings">County Health Rankings</a> <span class="src-note">(Census ACS republication)</span></span></li>
+          <li class="source-row source-extra" data-domain="climate-hazards" data-search="extreme heat noaa ncei climate normals "><span class="ds-meta"><span class="ds-label">Extreme heat</span><span class="ds-tag">Climate</span></span><span class="ds-src"><a href="https://www.ncei.noaa.gov/products/land-based-station/us-climate-normals" target="_blank" rel="noreferrer" aria-label="Extreme heat — source: NOAA NCEI Climate Normals">NOAA NCEI Climate Normals</a></span></li>
+          <li class="source-row source-extra" data-domain="climate-hazards" data-search="winter cold burden noaa ncei climate normals "><span class="ds-meta"><span class="ds-label">Winter cold burden</span><span class="ds-tag">Climate</span></span><span class="ds-src"><a href="https://www.ncei.noaa.gov/products/land-based-station/us-climate-normals" target="_blank" rel="noreferrer" aria-label="Winter cold burden — source: NOAA NCEI Climate Normals">NOAA NCEI Climate Normals</a></span></li>
+          <li class="source-row source-extra" data-domain="cost-economy" data-search="sales tax tax foundation "><span class="ds-meta"><span class="ds-label">Sales tax</span><span class="ds-tag">Cost &amp; Tax</span></span><span class="ds-src"><a href="https://taxfoundation.org/" target="_blank" rel="noreferrer" aria-label="Sales tax — source: Tax Foundation">Tax Foundation</a></span></li>
+          <li class="source-row source-extra" data-domain="cost-economy" data-search="state income tax tax foundation "><span class="ds-meta"><span class="ds-label">State income tax</span><span class="ds-tag">Cost &amp; Tax</span></span><span class="ds-src"><a href="https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/" target="_blank" rel="noreferrer" aria-label="State income tax — source: Tax Foundation">Tax Foundation</a></span></li>
+          <li class="source-row source-extra" data-domain="cost-economy" data-search="property tax census acs 5-year estimates "><span class="ds-meta"><span class="ds-label">Property tax</span><span class="ds-tag">Cost &amp; Tax</span></span><span class="ds-src"><a href="https://www.census.gov/programs-surveys/acs/data/data-via-api.html" target="_blank" rel="noreferrer" aria-label="Property tax — source: Census ACS 5-year estimates">Census ACS 5-year estimates</a></span></li>
+          <li class="source-row source-extra" data-domain="safety-civic" data-search="population change acs , stitched across 3 real vintages"><span class="ds-meta"><span class="ds-label">Population change</span><span class="ds-tag">Safety</span></span><span class="ds-src"><a href="https://www.census.gov/programs-surveys/acs/data/data-via-api.html" target="_blank" rel="noreferrer" aria-label="Population change — source: ACS">ACS</a> <span class="src-note">, stitched across 3 real vintages</span></span></li>
+          <li class="source-row source-extra" data-domain="health-env" data-search="measured grass pollen vermont dept. of health epht pollen (arcgis featureserver) "><span class="ds-meta"><span class="ds-label">Measured grass pollen</span><span class="ds-tag">Health &amp; Env</span></span><span class="ds-src"><a href="https://github.com/mdostal/mapstack-us" target="_blank" rel="noreferrer" aria-label="Measured grass pollen — source: Vermont Dept. of Health EPHT Pollen (ArcGIS FeatureServer)">Vermont Dept. of Health EPHT Pollen (ArcGIS FeatureServer)</a></span></li>
+          <li class="source-row source-extra" data-domain="community-transit" data-search="historic site access nps national register of historic places "><span class="ds-meta"><span class="ds-label">Historic site access</span><span class="ds-tag">Community</span></span><span class="ds-src"><a href="https://www.nps.gov/subjects/nationalregister/index.htm" target="_blank" rel="noreferrer" aria-label="Historic site access — source: NPS National Register of Historic Places">NPS National Register of Historic Places</a></span></li>
+          <li class="source-row source-extra" data-domain="health-env" data-search="superfund site density epa envirofacts (sems) "><span class="ds-meta"><span class="ds-label">Superfund site density</span><span class="ds-tag">Health &amp; Env</span></span><span class="ds-src"><a href="https://www.epa.gov/enviro/envirofacts-data-service-api" target="_blank" rel="noreferrer" aria-label="Superfund site density — source: EPA Envirofacts (SEMS)">EPA Envirofacts (SEMS)</a></span></li>
+          <li class="source-row source-extra" data-domain="health-env" data-search="environmental violations epa echo "><span class="ds-meta"><span class="ds-label">Environmental violations</span><span class="ds-tag">Health &amp; Env</span></span><span class="ds-src"><a href="https://echo.epa.gov/" target="_blank" rel="noreferrer" aria-label="Environmental violations — source: EPA ECHO">EPA ECHO</a></span></li>
+          <li class="source-row source-extra" data-domain="community-transit" data-search="industrial facility density epa toxics release inventory "><span class="ds-meta"><span class="ds-label">Industrial facility density</span><span class="ds-tag">Community</span></span><span class="ds-src"><a href="https://www.epa.gov/toxics-release-inventory-tri-program" target="_blank" rel="noreferrer" aria-label="Industrial facility density — source: EPA Toxics Release Inventory">EPA Toxics Release Inventory</a></span></li>
+          <li class="source-row source-extra" data-domain="health-env" data-search="air quality epa air quality system "><span class="ds-meta"><span class="ds-label">Air quality</span><span class="ds-tag">Health &amp; Env</span></span><span class="ds-src"><a href="https://aqs.epa.gov/aqsweb/airdata/download_files.html" target="_blank" rel="noreferrer" aria-label="Air quality — source: EPA Air Quality System">EPA Air Quality System</a></span></li>
+          <li class="source-row source-extra" data-domain="climate-hazards" data-search="severe weather frequency noaa storm events database "><span class="ds-meta"><span class="ds-label">Severe weather frequency</span><span class="ds-tag">Climate</span></span><span class="ds-src"><a href="https://www.ncdc.noaa.gov/stormevents/" target="_blank" rel="noreferrer" aria-label="Severe weather frequency — source: NOAA Storm Events Database">NOAA Storm Events Database</a></span></li>
+          <li class="source-row source-extra" data-domain="climate-hazards" data-search="drought severity us drought monitor (noaa/usda/unl)"><span class="ds-meta"><span class="ds-label">Drought severity</span><span class="ds-tag">Climate</span></span><span class="ds-src"><a href="https://droughtmonitor.unl.edu/" target="_blank" rel="noreferrer" aria-label="Drought severity — source: US Drought Monitor">US Drought Monitor</a> <span class="src-note">(NOAA/USDA/UNL)</span></span></li>
+          <li class="source-row source-extra" data-domain="climate-hazards" data-search="seismic risk usgs asce 7-22 web service "><span class="ds-meta"><span class="ds-label">Seismic risk</span><span class="ds-tag">Climate</span></span><span class="ds-src"><a href="https://earthquake.usgs.gov/ws/designmaps/" target="_blank" rel="noreferrer" aria-label="Seismic risk — source: USGS ASCE 7-22 Web Service">USGS ASCE 7-22 Web Service</a></span></li>
+          <li class="source-row source-extra" data-domain="safety-civic" data-search="hate crime rate fbi crime data explorer "><span class="ds-meta"><span class="ds-label">Hate crime rate</span><span class="ds-tag">Safety</span></span><span class="ds-src"><a href="https://cde.ucr.cjis.gov/" target="_blank" rel="noreferrer" aria-label="Hate crime rate — source: FBI Crime Data Explorer">FBI Crime Data Explorer</a></span></li>
+          <li class="source-row source-extra" data-domain="cost-economy" data-search="unemployment bls local area unemployment statistics "><span class="ds-meta"><span class="ds-label">Unemployment</span><span class="ds-tag">Cost &amp; Tax</span></span><span class="ds-src"><a href="https://www.bls.gov/lau/" target="_blank" rel="noreferrer" aria-label="Unemployment — source: BLS Local Area Unemployment Statistics">BLS Local Area Unemployment Statistics</a></span></li>
+          <li class="source-row source-extra" data-domain="cost-economy" data-search="average wage census business patterns "><span class="ds-meta"><span class="ds-label">Average wage</span><span class="ds-tag">Cost &amp; Tax</span></span><span class="ds-src"><a href="https://www.census.gov/programs-surveys/cbp.html" target="_blank" rel="noreferrer" aria-label="Average wage — source: Census Business Patterns">Census Business Patterns</a></span></li>
+          <li class="source-row source-extra" data-domain="community-transit" data-search="business density census business patterns "><span class="ds-meta"><span class="ds-label">Business density</span><span class="ds-tag">Community</span></span><span class="ds-src"><a href="https://www.census.gov/programs-surveys/cbp.html" target="_blank" rel="noreferrer" aria-label="Business density — source: Census Business Patterns">Census Business Patterns</a></span></li>
+          <li class="source-row source-extra" data-domain="cost-economy" data-search="cost of living bea regional price parities "><span class="ds-meta"><span class="ds-label">Cost of living</span><span class="ds-tag">Cost &amp; Tax</span></span><span class="ds-src"><a href="https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area" target="_blank" rel="noreferrer" aria-label="Cost of living — source: BEA Regional Price Parities">BEA Regional Price Parities</a></span></li>
+          <li class="source-row source-extra" data-domain="community-transit" data-search="school spending urban institute education data portal (nces ccd)"><span class="ds-meta"><span class="ds-label">School spending</span><span class="ds-tag">Community</span></span><span class="ds-src"><a href="https://educationdata.urban.org/documentation/" target="_blank" rel="noreferrer" aria-label="School spending — source: Urban Institute Education Data Portal">Urban Institute Education Data Portal</a> <span class="src-note">(NCES CCD)</span></span></li>
+          <li class="source-row source-extra" data-domain="community-transit" data-search="library access imls public libraries survey "><span class="ds-meta"><span class="ds-label">Library access</span><span class="ds-tag">Community</span></span><span class="ds-src"><a href="https://www.imls.gov/research-evaluation/surveys/public-libraries-survey-pls" target="_blank" rel="noreferrer" aria-label="Library access — source: IMLS Public Libraries Survey">IMLS Public Libraries Survey</a></span></li>
+          <li class="source-row source-extra" data-domain="community-transit" data-search="gigabit availability fcc national broadband map "><span class="ds-meta"><span class="ds-label">Gigabit availability</span><span class="ds-tag">Community</span></span><span class="ds-src"><a href="https://broadbandmap.fcc.gov/" target="_blank" rel="noreferrer" aria-label="Gigabit availability — source: FCC National Broadband Map">FCC National Broadband Map</a></span></li>
+          <li class="source-row source-extra" data-domain="cost-economy" data-search="electricity cost eia (energy information administration) api "><span class="ds-meta"><span class="ds-label">Electricity cost</span><span class="ds-tag">Cost &amp; Tax</span></span><span class="ds-src"><a href="https://www.eia.gov/opendata/" target="_blank" rel="noreferrer" aria-label="Electricity cost — source: EIA (Energy Information Administration) API">EIA (Energy Information Administration) API</a></span></li>
+        </ul>
+
+        <div class="expand-wrap">
+          <button type="button" id="toggle-all-sources" class="btn btn-secondary" aria-expanded="false" aria-controls="source-list">
+            Show all 41 dataset sources
+          </button>
+          <span id="source-count-note" style="font-size:0.84rem;color:var(--muted)">Showing 5 featured datasets of 41</span>
+        </div>
       </div>
-      <div class="card">
-        <h3>Severe weather frequency <span class="pill pill-live">live</span></h3>
-        <p>NOAA Storm Events Database. An in-progress year is disclosed as real partial-year coverage in its own detail text, never shown as a false zero.</p>
+    </section>
+
+    <!-- Roadmap (consistent with release-one-readiness design discussion) -->
+    <section id="roadmap" class="alt">
+      <div class="wrap">
+        <span class="eyebrow">Release status &amp; roadmap</span>
+        <h2>What shipped, and what comes next</h2>
+        <p class="prose">
+          Release 1 completed the full 41-dataset free public backlog across the 512-city spine. The next milestones focus on expanding measurement coverage and geographic granularity.
+        </p>
+        <div class="roadmap-list">
+          <div class="road-item">
+            <span class="road-badge done" aria-label="Completed">✓</span>
+            <div>
+              <span class="road-title">41 real public US datasets</span>
+              <span class="road-desc">Live, transparent, and normalized across the full 512-city spine with per-dataset methodology docs.</span>
+            </div>
+          </div>
+          <div class="road-item">
+            <span class="road-badge done" aria-label="Completed">✓</span>
+            <div>
+              <span class="road-title">Power-user table &amp; custom blends</span>
+              <span class="road-desc">Multi-column tie-break sort, threshold filters, CSV export, saved views, and live formula tuning at /advanced.</span>
+            </div>
+          </div>
+          <div class="road-item">
+            <span class="road-badge done" aria-label="Completed">✓</span>
+            <div>
+              <span class="road-title">Local MCP server &amp; BYOK chat</span>
+              <span class="road-desc">Read-only stdio MCP server for local AI agents plus optional browser-only chat for Anthropic, OpenAI, and Google keys.</span>
+            </div>
+          </div>
+          <div class="road-item">
+            <span class="road-badge done" aria-label="Completed">✓</span>
+            <div>
+              <span class="road-title">Real multi-year history &amp; deck control</span>
+              <span class="road-desc">Live year selector wherever agencies publish history, plus layer ordering, opacity, invert, and Manage Datasets.</span>
+            </div>
+          </div>
+          <div class="road-item">
+            <span class="road-badge">01</span>
+            <div>
+              <span class="road-title">Formal NAB measured-pollen access</span>
+              <span class="road-desc">Submit an official data request to the National Allergy Bureau to expand measured station pollen beyond Vermont.</span>
+            </div>
+          </div>
+          <div class="road-item">
+            <span class="road-badge">02</span>
+            <div>
+              <span class="road-title">Expanded ~19,500-place US spine</span>
+              <span class="road-desc">Scale beyond the 512 largest US cities to incorporated places and smaller towns nationwide.</span>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="card">
-        <h3>Care access <span class="pill pill-live">live</span></h3>
-        <p>Nearest hospital by real drive time — general, pediatric specialty, and pediatric cardiac surgery.</p>
+    </section>
+
+    <!-- Support -->
+    <section>
+      <div class="wrap">
+        <span class="eyebrow">Open source &amp; community</span>
+        <h2>Free and open source, always</h2>
+        <p class="prose">
+          MapStack US is MIT-licensed with no paywalls, accounts, or proprietary lock-in. Star the repo, add a dataset, or file an issue if you spot a data nuance.
+        </p>
+        <div class="cta-row" style="margin-bottom:18px">
+          <a class="btn btn-primary" href="https://tools.mdostal.com/mapstack" target="_blank" rel="noreferrer">Open the app →</a>
+          <a class="btn btn-secondary" href="https://github.com/mdostal/mapstack-us" target="_blank" rel="noreferrer">Star on GitHub</a>
+        </div>
+        <p style="font-size:0.875rem;color:var(--muted);max-width:68ch">
+          Built by Matt Dostal ·
+          <a href="https://tools.mdostal.com" target="_blank" rel="noreferrer">More tools</a> ·
+          <a href="https://mdostal.com/contact" target="_blank" rel="noreferrer">Consulting</a> ·
+          <a href="https://www.buymeacoffee.com/mdostal" target="_blank" rel="noreferrer">Buy a coffee</a>
+        </p>
       </div>
-      <div class="card">
-        <h3>Broadband access <span class="pill pill-live">live</span></h3>
-        <p>Real Census ACS broadband-subscription rates, via County Health Rankings' free republication — full 512-city coverage.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <div style="display:flex;align-items:center;gap:10px">
+        <svg width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#1E3A5F" />
+          <path d="M10 21.5H18L24.8 14L32 21L39.2 14L46 21.5H54" stroke="#F8FAFC" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M10 35.5H18L24.8 28L32 35L39.2 28L46 35.5H54" stroke="#F59E0B" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M10 49.5H18L24.8 42L32 49L39.2 42L46 49.5H54" stroke="#7DD3FC" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>MapStack US · MIT Licensed</span>
       </div>
-      <div class="card">
-        <h3>Measured grass pollen <span class="pill pill-live">live</span></h3>
-        <p>REAL, measured elevated-grass-pollen-day counts from a real county health station — not modeled. Intentionally sparse (7/512 cities) rather than a fabricated national estimate.</p>
+      <div class="footer-links">
+        <a href="https://github.com/mdostal/mapstack-us" target="_blank" rel="noreferrer">Source on GitHub</a>
+        <a href="https://tools.mdostal.com/mapstack" target="_blank" rel="noreferrer">Open the live map</a>
+        <a href="https://tools.mdostal.com/mapstack/sources" target="_blank" rel="noreferrer">In-app Sources</a>
+        <a href="https://mdostal.github.io/allergy-locator/" target="_blank" rel="noreferrer">Allergy Locator</a>
       </div>
     </div>
-    <h3 style="font-size:1.05rem;color:var(--txt);margin-bottom:6px">Every dataset, every real source — named</h3>
-    <p style="font-size:.88rem;margin-bottom:0">In the spirit of the "never fabricate, always disclose" rule this whole project runs on: all 41, with exactly where their numbers come from.</p>
-    <div class="source-list">
-      <div class="source-row"><span class="ds-label">Allergy severity</span><span class="ds-src">Ported from Allergy Locator's validated grass model + Köppen-zone climate modeling</span></div>
-      <div class="source-row"><span class="ds-label">Crime</span><span class="ds-src"><a href="https://cde.ucr.cjis.gov/" target="_blank" rel="noreferrer">FBI Crime Data Explorer</a></span></div>
-      <div class="source-row"><span class="ds-label">Care access</span><span class="ds-src">Curated hospital facility lists, ported from Allergy Locator</span></div>
-      <div class="source-row"><span class="ds-label">Natural hazard risk</span><span class="ds-src"><a href="https://hazards.fema.gov/nri/data-resources" target="_blank" rel="noreferrer">FEMA National Risk Index</a></span></div>
-      <div class="source-row"><span class="ds-label">Social vulnerability</span><span class="ds-src"><a href="https://www.atsdr.cdc.gov/place-health/php/svi/svi-data-documentation-download.html" target="_blank" rel="noreferrer">CDC/ATSDR SVI</a></span></div>
-      <div class="source-row"><span class="ds-label">Health outcomes</span><span class="ds-src"><a href="https://www.cdc.gov/places/" target="_blank" rel="noreferrer">CDC PLACES</a></span></div>
-      <div class="source-row"><span class="ds-label">Food access</span><span class="ds-src"><a href="https://www.ers.usda.gov/data-products/food-access-research-atlas" target="_blank" rel="noreferrer">USDA ERS Food Access Research Atlas</a></span></div>
-      <div class="source-row"><span class="ds-label">Housing supply</span><span class="ds-src"><a href="https://www.zillow.com/research/data/" target="_blank" rel="noreferrer">Zillow Research Data</a></span></div>
-      <div class="source-row"><span class="ds-label">Housing market speed</span><span class="ds-src"><a href="https://www.zillow.com/research/data/" target="_blank" rel="noreferrer">Zillow Research Data</a></span></div>
-      <div class="source-row"><span class="ds-label">Traffic safety</span><span class="ds-src"><a href="https://www.countyhealthrankings.org/" target="_blank" rel="noreferrer">County Health Rankings &amp; Roadmaps</a></span></div>
-      <div class="source-row"><span class="ds-label">Transit access</span><span class="ds-src"><a href="https://www.transit.dot.gov/ntd" target="_blank" rel="noreferrer">FTA National Transit Database</a></span></div>
-      <div class="source-row"><span class="ds-label">Walkability</span><span class="ds-src"><a href="https://www.epa.gov/smartgrowth/smart-location-mapping" target="_blank" rel="noreferrer">EPA National Walkability Index</a></span></div>
-      <div class="source-row"><span class="ds-label">Park access</span><span class="ds-src"><a href="https://parkserve.tpl.org" target="_blank" rel="noreferrer">Trust for Public Land ParkServe</a></span></div>
-      <div class="source-row"><span class="ds-label">Electoral competitiveness</span><span class="ds-src"><a href="https://electionlab.mit.edu/" target="_blank" rel="noreferrer">MIT Election Data + Science Lab</a></span></div>
-      <div class="source-row"><span class="ds-label">Broadband access</span><span class="ds-src"><a href="https://www.countyhealthrankings.org/" target="_blank" rel="noreferrer">County Health Rankings</a> (Census ACS republication)</span></div>
-      <div class="source-row"><span class="ds-label">Median household income</span><span class="ds-src"><a href="https://www.countyhealthrankings.org/" target="_blank" rel="noreferrer">County Health Rankings</a> (Census ACS republication)</span></div>
-      <div class="source-row"><span class="ds-label">Housing affordability</span><span class="ds-src"><a href="https://www.countyhealthrankings.org/" target="_blank" rel="noreferrer">County Health Rankings</a> (Census ACS republication)</span></div>
-      <div class="source-row"><span class="ds-label">Extreme heat</span><span class="ds-src"><a href="https://www.ncei.noaa.gov/products/land-based-station/us-climate-normals" target="_blank" rel="noreferrer">NOAA NCEI Climate Normals</a></span></div>
-      <div class="source-row"><span class="ds-label">Winter cold burden</span><span class="ds-src"><a href="https://www.ncei.noaa.gov/products/land-based-station/us-climate-normals" target="_blank" rel="noreferrer">NOAA NCEI Climate Normals</a></span></div>
-      <div class="source-row"><span class="ds-label">Sales tax</span><span class="ds-src"><a href="https://taxfoundation.org/" target="_blank" rel="noreferrer">Tax Foundation</a></span></div>
-      <div class="source-row"><span class="ds-label">State income tax</span><span class="ds-src"><a href="https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/" target="_blank" rel="noreferrer">Tax Foundation</a></span></div>
-      <div class="source-row"><span class="ds-label">Property tax</span><span class="ds-src"><a href="https://www.census.gov/programs-surveys/acs/data/data-via-api.html" target="_blank" rel="noreferrer">Census ACS 5-year estimates</a></span></div>
-      <div class="source-row"><span class="ds-label">Population change</span><span class="ds-src">Census PEP + <a href="https://www.census.gov/programs-surveys/acs/data/data-via-api.html" target="_blank" rel="noreferrer">ACS</a>, stitched across 3 real vintages</span></div>
-      <div class="source-row"><span class="ds-label">Measured grass pollen</span><span class="ds-src">Vermont Dept. of Health EPHT Pollen (ArcGIS FeatureServer)</span></div>
-      <div class="source-row"><span class="ds-label">Historic site access</span><span class="ds-src"><a href="https://www.nps.gov/subjects/nationalregister/index.htm" target="_blank" rel="noreferrer">NPS National Register of Historic Places</a></span></div>
-      <div class="source-row"><span class="ds-label">Superfund site density</span><span class="ds-src"><a href="https://www.epa.gov/enviro/envirofacts-data-service-api" target="_blank" rel="noreferrer">EPA Envirofacts (SEMS)</a></span></div>
-      <div class="source-row"><span class="ds-label">Environmental violations</span><span class="ds-src"><a href="https://echo.epa.gov/" target="_blank" rel="noreferrer">EPA ECHO</a></span></div>
-      <div class="source-row"><span class="ds-label">Industrial facility density</span><span class="ds-src"><a href="https://www.epa.gov/toxics-release-inventory-tri-program" target="_blank" rel="noreferrer">EPA Toxics Release Inventory</a></span></div>
-      <div class="source-row"><span class="ds-label">Air quality</span><span class="ds-src"><a href="https://aqs.epa.gov/aqsweb/airdata/download_files.html" target="_blank" rel="noreferrer">EPA Air Quality System</a></span></div>
-      <div class="source-row"><span class="ds-label">Severe weather frequency</span><span class="ds-src"><a href="https://www.ncdc.noaa.gov/stormevents/" target="_blank" rel="noreferrer">NOAA Storm Events Database</a></span></div>
-      <div class="source-row"><span class="ds-label">Drought severity</span><span class="ds-src"><a href="https://droughtmonitor.unl.edu/" target="_blank" rel="noreferrer">US Drought Monitor</a> (NOAA/USDA/UNL)</span></div>
-      <div class="source-row"><span class="ds-label">Seismic risk</span><span class="ds-src"><a href="https://earthquake.usgs.gov/ws/designmaps/" target="_blank" rel="noreferrer">USGS ASCE 7-22 Web Service</a></span></div>
-      <div class="source-row"><span class="ds-label">Hate crime rate</span><span class="ds-src"><a href="https://cde.ucr.cjis.gov/" target="_blank" rel="noreferrer">FBI Crime Data Explorer</a></span></div>
-      <div class="source-row"><span class="ds-label">Unemployment</span><span class="ds-src"><a href="https://www.bls.gov/lau/" target="_blank" rel="noreferrer">BLS Local Area Unemployment Statistics</a></span></div>
-      <div class="source-row"><span class="ds-label">Average wage</span><span class="ds-src"><a href="https://www.census.gov/programs-surveys/cbp.html" target="_blank" rel="noreferrer">Census Business Patterns</a></span></div>
-      <div class="source-row"><span class="ds-label">Business density</span><span class="ds-src"><a href="https://www.census.gov/programs-surveys/cbp.html" target="_blank" rel="noreferrer">Census Business Patterns</a></span></div>
-      <div class="source-row"><span class="ds-label">Cost of living</span><span class="ds-src"><a href="https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area" target="_blank" rel="noreferrer">BEA Regional Price Parities</a></span></div>
-      <div class="source-row"><span class="ds-label">School spending</span><span class="ds-src"><a href="https://educationdata.urban.org/documentation/" target="_blank" rel="noreferrer">Urban Institute Education Data Portal</a> (NCES CCD)</span></div>
-      <div class="source-row"><span class="ds-label">Library access</span><span class="ds-src"><a href="https://www.imls.gov/research-evaluation/surveys/public-libraries-survey-pls" target="_blank" rel="noreferrer">IMLS Public Libraries Survey</a></span></div>
-      <div class="source-row"><span class="ds-label">Gigabit availability</span><span class="ds-src"><a href="https://broadbandmap.fcc.gov/" target="_blank" rel="noreferrer">FCC National Broadband Map</a></span></div>
-      <div class="source-row"><span class="ds-label">Electricity cost</span><span class="ds-src"><a href="https://www.eia.gov/opendata/" target="_blank" rel="noreferrer">EIA (Energy Information Administration) API</a></span></div>
-    </div>
-    <p class="source-note">Every row above links to the real, live, public source it was fetched from — no scraping behind a login, no purchased panel data. Full sourcing detail, real coverage numbers, and known gaps for each one live in this repo's own <code class="mono">data/*-methodology.md</code> files.</p>
-  </div>
-</section>
+  </footer>
 
-<section id="beyond">
-  <div class="wrap">
-    <span class="eyebrow">Beyond the map</span>
-    <h2>The same real data, from more angles</h2>
-    <div class="grid grid-2">
-      <div class="card">
-        <h3>Power-user comparison view</h3>
-        <p>A sortable, filterable table across every dataset and every city at <code class="mono">/advanced</code>, with CSV export, saved views, and a live custom-blend formula editor across any 2+ layers.</p>
-      </div>
-      <div class="card">
-        <h3>Chat with the data</h3>
-        <p>Bring your own API key — Anthropic, OpenAI, or Google — and ask questions in plain language. The model calls the same read-only functions the map itself uses; it never sees or stores your key server-side.</p>
-      </div>
-      <div class="card">
-        <h3>MCP server</h3>
-        <p>The same closed, read-only tool set the in-app chat uses, exposed over stdio for Claude Desktop, Claude Code, or any MCP-compatible agent — runs entirely on your own machine, no hosting, no secrets.</p>
-      </div>
-      <div class="card">
-        <h3>Per-dataset real history</h3>
-        <p>Wherever a source actually publishes multiple years, the year control is live — not interpolated or backfilled, only years the source itself reports.</p>
-      </div>
-    </div>
-  </div>
-</section>
+  <script>
+    // 1. Theme toggle (auto -> light -> dark)
+    (function() {
+      var root = document.documentElement;
+      var btn = document.getElementById('theme-toggle');
+      var lbl = document.getElementById('theme-label');
+      var modes = ['auto', 'light', 'dark'];
+      var current = localStorage.getItem('mapstack-pages-theme') || 'auto';
+      function apply(mode) {
+        current = mode;
+        if (mode === 'auto') {
+          root.removeAttribute('data-theme');
+          try { localStorage.removeItem('mapstack-pages-theme'); } catch (e) {}
+        } else {
+          root.setAttribute('data-theme', mode);
+          try { localStorage.setItem('mapstack-pages-theme', mode); } catch (e) {}
+        }
+        lbl.textContent = mode.charAt(0).toUpperCase() + mode.slice(1);
+      }
+      apply(current);
+      btn.addEventListener('click', function() {
+        var next = modes[(modes.indexOf(current) + 1) % modes.length];
+        apply(next);
+      });
+    })();
 
-<section id="roadmap">
-  <div class="wrap">
-    <span class="eyebrow">What's next</span>
-    <h2>Roadmap</h2>
-    <div class="roadmap">
-      <div class="item"><span class="n done">✓</span><span class="t">Forty-one real datasets</span><span>— live, free, keyless, full 512-city spine</span></div>
-      <div class="item"><span class="n done">✓</span><span class="t">Power-user comparison view</span><span>— sortable/filterable table, CSV export, saved views, live formula editor, a user-defined custom blend across any 2+ layers</span></div>
-      <div class="item"><span class="n done">✓</span><span class="t">Chat with the data</span><span>— bring-your-own-key across Anthropic, OpenAI, and Google, plus an MCP server exposing the same tools locally</span></div>
-      <div class="item"><span class="n done">✓</span><span class="t">Per-dataset year control</span><span>— live wherever a dataset reports real availableYears</span></div>
-      <div class="item"><span class="n done">✓</span><span class="t">Manage datasets</span><span>— hide layers you don't care about from the picker, without touching layers already on the map</span></div>
-      <div class="item"><span class="n done">✓</span><span class="t">Full Census-cluster resolution</span><span>— population, broadband, income, housing-cost-burden, and property tax all now real and live, the last (population/property tax) unblocked by a free Census API key</span></div>
-      <div class="item"><span class="n">01</span><span class="t">More free, keyless datasets</span><span>— a ranked backlog of further real candidates by real-world feasibility</span></div>
-    </div>
-  </div>
-</section>
+    // 2. Mobile nav drawer
+    (function() {
+      var toggle = document.getElementById('menu-toggle');
+      var drawer = document.getElementById('mobile-nav');
+      toggle.addEventListener('click', function() {
+        var open = drawer.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', String(open));
+      });
+      drawer.querySelectorAll('a').forEach(function(link) {
+        link.addEventListener('click', function() {
+          drawer.classList.remove('open');
+          toggle.setAttribute('aria-expanded', 'false');
+        });
+      });
+    })();
 
-<section class="alt">
-  <div class="wrap">
-    <span class="eyebrow">Support</span>
-    <h2>Support this project</h2>
-    <p style="max-width:640px">Free and open source, always. A few ways to help — or just say hi: use it, star it, file an issue (honestly the best support an open-source project can get), hire me for fractional-CTO and consulting work, or buy a coffee if it saved you time.</p>
-    <div class="cta-row" style="justify-content:flex-start;margin-top:24px;margin-bottom:20px">
-      <a class="btn btn-primary" href="https://tools.mdostal.com/mapstack" target="_blank" rel="noreferrer">Use the tool →</a>
-      <a class="btn btn-secondary" href="https://mdostal.com/contact" target="_blank" rel="noreferrer">Hire me</a>
-      <a class="btn btn-secondary" href="https://www.buymeacoffee.com/mdostal" target="_blank" rel="noreferrer">Buy me a coffee ☕</a>
-    </div>
-    <p style="max-width:640px;font-size:.85rem;color:var(--txt-faint)">More tools like this: <a href="https://tools.mdostal.com" target="_blank" rel="noreferrer">tools.mdostal.com</a> · life outside the terminal: <a href="https://life.mdostal.com" target="_blank" rel="noreferrer">life.mdostal.com</a> · what we're building at Firefly Events (event discovery, 8,000+ events/day from 7+ sources): <a href="https://ff.events" target="_blank" rel="noreferrer">ff.events</a>. Always up for a conversation if any of it's useful to you.</p>
-  </div>
-</section>
+    // 3. Accessible tabs (Capabilities + Quickstart)
+    function initTabs(tabSelector) {
+      var tabs = Array.prototype.slice.call(document.querySelectorAll(tabSelector));
+      function selectTab(tab) {
+        tabs.forEach(function(t) {
+          var selected = t === tab;
+          t.setAttribute('aria-selected', String(selected));
+          var panel = document.getElementById(t.getAttribute('aria-controls'));
+          if (panel) panel.hidden = !selected;
+        });
+      }
+      tabs.forEach(function(tab, idx) {
+        tab.addEventListener('click', function() { selectTab(tab); });
+        tab.addEventListener('keydown', function(e) {
+          var next = null;
+          if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+          if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+          if (next !== null) {
+            e.preventDefault();
+            selectTab(tabs[next]);
+            tabs[next].focus();
+          }
+        });
+      });
+    }
+    initTabs('[aria-label="Product capabilities"] [role="tab"]');
+    initTabs('[aria-label="Quickstart options"] [role="tab"]');
 
-<footer>
-  <div class="wrap">
-    <div class="gradient-rule" style="max-width:200px;margin:0 auto 24px"></div>
-    <p>MIT licensed · <a href="https://github.com/mdostal/mapstack-us" target="_blank" rel="noreferrer">Source on GitHub</a> · <a href="https://tools.mdostal.com/mapstack" target="_blank" rel="noreferrer">Open the live map</a> · <a href="https://mdostal.github.io/allergy-locator/" target="_blank" rel="noreferrer">Allergy Locator (predecessor)</a></p>
-  </div>
-</footer>
+    // 4. Copy buttons
+    document.querySelectorAll('.copy-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var target = document.getElementById(btn.getAttribute('data-copy-target'));
+        if (!target) return;
+        var text = target.innerText;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function() {
+            var orig = btn.textContent;
+            btn.textContent = 'Copied!';
+            setTimeout(function() { btn.textContent = orig; }, 1600);
+          });
+        }
+      });
+    });
 
+    // 5. Interactive Hero Multi-Layer Preview (illustrative sample city data)
+    (function() {
+      var CITIES = [
+        { id: 'denver', name: 'Denver, CO', x: 356, y: 294, scores: { col: 64, heat: 32, walk: 68 } },
+        { id: 'austin', name: 'Austin, TX', x: 468, y: 462, scores: { col: 58, heat: 88, walk: 52 } },
+        { id: 'minneapolis', name: 'Minneapolis, MN', x: 528, y: 186, scores: { col: 52, heat: 24, walk: 74 } },
+        { id: 'raleigh', name: 'Raleigh, NC', x: 734, y: 360, scores: { col: 54, heat: 66, walk: 46 } },
+        { id: 'portland', name: 'Portland, OR', x: 144, y: 162, scores: { col: 70, heat: 26, walk: 78 } },
+        { id: 'boston', name: 'Boston, MA', x: 856, y: 184, scores: { col: 88, heat: 28, walk: 86 } },
+        { id: 'phoenix', name: 'Phoenix, AZ', x: 244, y: 398, scores: { col: 56, heat: 96, walk: 44 } },
+        { id: 'chicago', name: 'Chicago, IL', x: 604, y: 242, scores: { col: 62, heat: 36, walk: 80 } }
+      ];
+      function defaultLayers() {
+        return [
+          { id: 'col', shape: '●', label: 'Cost of living', color: '#1E3A5F', low: 'Lower cost', high: 'Higher cost', visible: true, opacity: 70, inverted: false },
+          { id: 'heat', shape: '▲', label: 'Extreme heat days', color: '#B44C12', low: 'Cooler', high: 'Extreme heat', visible: true, opacity: 65, inverted: false },
+          { id: 'walk', shape: '◆', label: 'Walkability', color: '#0F766E', low: 'Car-dependent', high: 'Highly walkable', visible: true, opacity: 65, inverted: true }
+        ];
+      }
+      var layers = defaultLayers();
+      var activePreset = 'relocation';
+      var selectedCityId = 'denver';
+      var recentlyMovedId = null;
+
+      var listEl = document.getElementById('demo-layers');
+      var presetBtns = Array.prototype.slice.call(document.querySelectorAll('.preset-btn'));
+      var heatEl = document.getElementById('demo-heat-group');
+      var citiesEl = document.getElementById('demo-cities');
+      var readoutEl = document.getElementById('demo-readout');
+      var legendsEl = document.getElementById('demo-legends');
+
+      function render() {
+        // 1. Controls list
+        listEl.innerHTML = '';
+        layers.forEach(function(layer, idx) {
+          var li = document.createElement('li');
+          li.className = 'layer-card' + (layer.inverted ? ' inverted' : '') + (!layer.visible ? ' dimmed' : '') + (recentlyMovedId === layer.id ? ' reordered' : '');
+          li.innerHTML =
+            '<div class="layer-row-top">' +
+              '<span class="layer-title"><span class="swatch" style="background:' + layer.color + '" aria-hidden="true">' + layer.shape + '</span><span>' + (idx + 1) + '. ' + layer.label + '</span></span>' +
+              '<span class="layer-btns">' +
+                '<button type="button" class="mini-btn" data-act="up" data-idx="' + idx + '"' + (idx === 0 ? ' disabled' : '') + ' aria-label="Move ' + layer.label + ' up">↑</button>' +
+                '<button type="button" class="mini-btn" data-act="down" data-idx="' + idx + '"' + (idx === layers.length - 1 ? ' disabled' : '') + ' aria-label="Move ' + layer.label + ' down">↓</button>' +
+                '<button type="button" class="mini-btn" data-act="vis" data-idx="' + idx + '" aria-pressed="' + layer.visible + '" aria-label="' + (layer.visible ? 'Hide ' : 'Show ') + layer.label + '">' + (layer.visible ? 'On' : 'Off') + '</button>' +
+              '</span>' +
+            '</div>' +
+            '<div class="layer-row-bot">' +
+              '<span>Opacity</span>' +
+              '<input type="range" min="15" max="100" value="' + layer.opacity + '" data-act="op" data-idx="' + idx + '" aria-label="' + layer.label + ' opacity" />' +
+              '<span class="pct">' + layer.opacity + '%</span>' +
+              '<button type="button" class="mini-btn invert-btn" data-act="inv" data-idx="' + idx + '" aria-pressed="' + layer.inverted + '" aria-label="Invert ' + layer.label + ' scale">' + (layer.inverted ? 'Inverted ✓' : 'Invert') + '</button>' +
+            '</div>';
+          listEl.appendChild(li);
+        });
+
+        // 2. Heat blobs clipped to US landmass
+        var heatSvg = '';
+        layers.forEach(function(layer) {
+          if (!layer.visible) return;
+          heatSvg += '<g opacity="' + (layer.opacity / 100).toFixed(2) + '">';
+          CITIES.forEach(function(c) {
+            var raw = c.scores[layer.id];
+            var intensity = layer.inverted ? (100 - raw) : raw;
+            var alpha = (0.12 + (intensity / 100) * 0.72).toFixed(2);
+            var radius = Math.round(52 + (intensity / 100) * 76);
+            heatSvg += '<circle cx="' + c.x + '" cy="' + c.y + '" r="' + radius + '" fill="' + layer.color + '" fill-opacity="' + alpha + '" />';
+          });
+          heatSvg += '</g>';
+        });
+        heatEl.innerHTML = heatSvg;
+
+        // 3. Clickable city markers + crisp callout
+        var citySvg = '';
+        var selCity = CITIES[0];
+        CITIES.forEach(function(c) {
+          var isSel = c.id === selectedCityId;
+          if (isSel) selCity = c;
+          citySvg += '<circle cx="' + c.x + '" cy="' + c.y + '" r="' + (isSel ? 7 : 5) + '" fill="' + (isSel ? '#1E3A5F' : '#FFFFFF') + '" stroke="' + (isSel ? '#F59E0B' : '#0F172A') + '" stroke-width="' + (isSel ? 2.5 : 1.5) + '" role="button" tabindex="0" data-city="' + c.id + '" aria-label="Inspect ' + c.name + '" style="cursor:pointer" />';
+        });
+        // Callout pill for selected city
+        var labelW = Math.max(92, selCity.name.length * 7.2 + 18);
+        var bx = Math.max(8, Math.min(952 - labelW, selCity.x - labelW / 2));
+        var by = selCity.y < 52 ? selCity.y + 18 : selCity.y - 40;
+        citySvg += '<g pointer-events="none">' +
+          '<rect x="' + bx + '" y="' + by + '" width="' + labelW + '" height="24" rx="6" fill="#1E3A5F" stroke="#FFFFFF" stroke-width="1.2" />' +
+          '<text x="' + (bx + labelW / 2) + '" y="' + (by + 12) + '" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF" font-size="12" font-weight="600">' + selCity.name + '</text>' +
+          '</g>';
+        citiesEl.innerHTML = citySvg;
+
+        // 4. City readout bar
+        var chips = layers.map(function(l) {
+          return '<span class="score-chip"><span class="chip-swatch" aria-hidden="true" style="background:' + l.color + '">' + l.shape + '</span>' + l.label + ': ' + selCity.scores[l.id] + '/100' + (l.inverted ? ' (inv)' : '') + '</span>';
+        }).join('');
+        readoutEl.innerHTML = '<strong>Sample city: ' + selCity.name + '</strong><span class="city-scores">' + chips + '</span>';
+
+        // 5. Legends
+        legendsEl.innerHTML = layers.filter(function(l) { return l.visible; }).map(function(l) {
+          var grad = l.inverted
+            ? 'linear-gradient(to right, ' + l.color + ', rgba(255,255,255,0.1))'
+            : 'linear-gradient(to right, rgba(255,255,255,0.1), ' + l.color + ')';
+          return '<div class="legend-item">' +
+            '<span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--ink)"><span class="chip-swatch" aria-hidden="true" style="background:' + l.color + '">' + l.shape + '</span>' + l.label + (l.inverted ? ' · Inverted' : '') + '</span>' +
+            '<div class="legend-bar" style="background:' + grad + '"></div>' +
+            '<div class="legend-ends"><span>0 · ' + l.low + '</span><span>50</span><span>100 · ' + l.high + '</span></div>' +
+            '</div>';
+        }).join('');
+      }
+
+      presetBtns.forEach(function(pbtn) {
+        pbtn.addEventListener('click', function() {
+          var preset = pbtn.getAttribute('data-preset');
+          activePreset = preset;
+          if (preset === 'relocation' || preset === 'reset') {
+            layers = defaultLayers();
+            selectedCityId = 'denver';
+            activePreset = 'relocation';
+          } else if (preset === 'climate') {
+            layers = [
+              { id: 'heat', shape: '▲', label: 'Extreme heat days', color: '#B44C12', low: 'Cooler', high: 'Extreme heat', visible: true, opacity: 85, inverted: false },
+              { id: 'col', shape: '●', label: 'Cost of living', color: '#1E3A5F', low: 'Lower cost', high: 'Higher cost', visible: true, opacity: 45, inverted: false },
+              { id: 'walk', shape: '◆', label: 'Walkability', color: '#0F766E', low: 'Car-dependent', high: 'Highly walkable', visible: false, opacity: 65, inverted: false }
+            ];
+            selectedCityId = 'phoenix';
+          }
+          presetBtns.forEach(function(b) {
+            b.setAttribute('aria-pressed', String(b.getAttribute('data-preset') === activePreset));
+          });
+          recentlyMovedId = null;
+          render();
+        });
+      });
+
+      listEl.addEventListener('click', function(e) {
+        var btn = e.target.closest('button[data-act]');
+        if (!btn) return;
+        var idx = Number(btn.getAttribute('data-idx'));
+        var act = btn.getAttribute('data-act');
+        if (act === 'up' && idx > 0) {
+          var moved = layers.splice(idx, 1)[0];
+          layers.splice(idx - 1, 0, moved);
+          recentlyMovedId = moved.id;
+        } else if (act === 'down' && idx < layers.length - 1) {
+          var moved2 = layers.splice(idx, 1)[0];
+          layers.splice(idx + 1, 0, moved2);
+          recentlyMovedId = moved2.id;
+        } else if (act === 'vis') {
+          layers[idx].visible = !layers[idx].visible;
+          recentlyMovedId = null;
+        } else if (act === 'inv') {
+          layers[idx].inverted = !layers[idx].inverted;
+          recentlyMovedId = null;
+        }
+        render();
+      });
+      listEl.addEventListener('input', function(e) {
+        var rng = e.target.closest('input[data-act="op"]');
+        if (!rng) return;
+        layers[Number(rng.getAttribute('data-idx'))].opacity = Number(rng.value);
+        recentlyMovedId = null;
+        render();
+      });
+      citiesEl.addEventListener('click', function(e) {
+        var c = e.target.closest('[data-city]');
+        if (!c) return;
+        selectedCityId = c.getAttribute('data-city');
+        recentlyMovedId = null;
+        render();
+      });
+      citiesEl.addEventListener('keydown', function(e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        var c = e.target.closest('[data-city]');
+        if (!c) return;
+        e.preventDefault();
+        selectedCityId = c.getAttribute('data-city');
+        recentlyMovedId = null;
+        render();
+      });
+      render();
+    })();
+
+    // 6. Collapsible & Filterable 41-dataset Source Directory
+    (function() {
+      var list = document.getElementById('source-list');
+      var rows = Array.prototype.slice.call(list.querySelectorAll('.source-row'));
+      var pills = Array.prototype.slice.call(document.querySelectorAll('.pill-btn'));
+      var search = document.getElementById('source-search');
+      var toggleBtn = document.getElementById('toggle-all-sources');
+      var countNote = document.getElementById('source-count-note');
+      var activeDomain = 'all';
+      var expanded = false;
+
+      function applyFilters() {
+        var q = search.value.trim().toLowerCase();
+        var filtering = activeDomain !== 'all' || q.length > 0;
+        var matched = 0;
+        rows.forEach(function(row) {
+          var domMatch = activeDomain === 'all' || row.getAttribute('data-domain') === activeDomain;
+          var textMatch = !q || row.getAttribute('data-search').indexOf(q) !== -1;
+          var show = domMatch && textMatch;
+          row.hidden = !show;
+          if (show) matched++;
+        });
+        if (filtering || expanded) {
+          list.classList.add('expanded');
+          toggleBtn.style.display = filtering ? 'none' : '';
+          countNote.textContent = 'Showing ' + matched + ' of ' + rows.length + ' datasets';
+        } else {
+          list.classList.remove('expanded');
+          toggleBtn.style.display = '';
+          countNote.textContent = 'Showing 5 featured datasets of ' + rows.length;
+        }
+        try {
+          var url = new URL(window.location.href);
+          if (activeDomain !== 'all') url.searchParams.set('topic', activeDomain);
+          else url.searchParams.delete('topic');
+          if (q) url.searchParams.set('q', q);
+          else url.searchParams.delete('q');
+          history.replaceState(null, '', url.pathname + url.search + url.hash);
+        } catch (e) {}
+      }
+
+      try {
+        var initParams = new URLSearchParams(window.location.search);
+        var initTopic = initParams.get('topic');
+        var initQ = initParams.get('q');
+        if (initTopic) {
+          var matchPill = pills.find(function(p) { return p.getAttribute('data-filter') === initTopic; });
+          if (matchPill) {
+            activeDomain = initTopic;
+            pills.forEach(function(p) { p.setAttribute('aria-pressed', String(p === matchPill)); });
+          }
+        }
+        if (initQ) search.value = initQ;
+        if (initTopic || initQ) applyFilters();
+      } catch (e) {}
+
+      pills.forEach(function(pill) {
+        pill.addEventListener('click', function() {
+          activeDomain = pill.getAttribute('data-filter');
+          pills.forEach(function(p) { p.setAttribute('aria-pressed', String(p === pill)); });
+          applyFilters();
+        });
+      });
+      search.addEventListener('input', applyFilters);
+      toggleBtn.addEventListener('click', function() {
+        expanded = !expanded;
+        toggleBtn.setAttribute('aria-expanded', String(expanded));
+        toggleBtn.textContent = expanded ? 'Collapse dataset list' : 'Show all 41 dataset sources';
+        applyFilters();
+      });
+    })();
+  </script>
 </body>
 </html>

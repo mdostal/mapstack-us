@@ -7,27 +7,26 @@ interface Props {
 }
 
 /**
- * Collapsible dock for InsightsPanel, docked flush under the comparison
- * table -- a result you read, not an input you set, so it's visually
- * distinct from the accordion sidebar (AccordionSection) rather than
- * reusing it. Defaults open. See
- * .pHive/design/power-user-advanced-layout/brief.md.
+ * Collapsible dock for SQL-backed layer insights. Keeps the exact button label
+ * ("Insights ▾ collapse" / "Insights ▸ expand") expected by existing E2E tests.
  */
 export function InsightsDock({ children }: Props) {
   const [open, setOpen] = useState(true);
 
   return (
-    <div className="rounded-lg border border-zinc-200 dark:border-zinc-800">
+    <section className="rounded-xl border border-[var(--ms-border)] bg-[var(--ms-surface-elevated)] shadow-xs">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between px-3 py-2 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+        className="flex min-h-[44px] w-full items-center justify-between px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-[var(--ms-neutral)] transition-colors hover:bg-[var(--ms-surface-subtle)]/70"
       >
         <span>Insights</span>
-        <span className="normal-case tracking-normal">{open ? "▾ collapse" : "▸ expand"}</span>
+        <span className="normal-case tracking-normal text-[var(--ms-muted)]">
+          {open ? "▾ collapse" : "▸ expand"}
+        </span>
       </button>
-      {open && <div className="border-t border-zinc-200 p-3 dark:border-zinc-800">{children}</div>}
-    </div>
+      {open && <div className="border-t border-[var(--ms-border)] p-4">{children}</div>}
+    </section>
   );
 }

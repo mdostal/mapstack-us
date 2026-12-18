@@ -33,7 +33,7 @@ export function YearControl({ active, year, onChange }: Props) {
   if (years.length === 0) return null;
 
   return (
-    <label className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+    <label className="flex items-center gap-2 text-xs text-[var(--ms-neutral)]">
       Year
       <select
         value={year ?? years[0]}

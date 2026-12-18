@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { DATASETS } from "@/lib/datasets/registry";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { AppHeader } from "@/components/AppHeader";
 
 /**
  * In-app "who made this, why, how to add to it, how to support it" page --
@@ -13,30 +13,22 @@ import { ThemeToggle } from "@/components/ThemeToggle";
  */
 export function AboutPage() {
   return (
-    <main id="main-content" className="flex flex-1 flex-col bg-zinc-50 dark:bg-black">
-      <div className="mx-auto flex w-full max-w-3xl flex-wrap items-start justify-between gap-3 px-6 pt-8">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-            About
-          </h1>
-          <p className="mt-1 max-w-xl text-sm text-zinc-600 dark:text-zinc-400">
-            What Mapstack is, who made it, and how to add to it.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Link href="/" prefetch={false} className="text-sm font-medium text-zinc-600 underline dark:text-zinc-400">
-            Map
-          </Link>
-          <Link href="/sources" prefetch={false} className="text-sm font-medium text-zinc-600 underline dark:text-zinc-400">
-            Sources
-          </Link>
-          <ThemeToggle />
-        </div>
-      </div>
+    <div className="flex flex-1 flex-col bg-[var(--ms-surface)]">
+      <AppHeader
+        title="About"
+        subtitle="Why Mapstack exists, how the data stays honest, and how to self-host or contribute."
+        maxWidthClass="max-w-3xl"
+        navItems={[
+          { href: "/", label: "Map" },
+          { href: "/advanced", label: "Advanced" },
+          { href: "/sources", label: "Sources" },
+        ]}
+      />
+      <main id="main-content" className="flex flex-1 flex-col">
 
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-6 py-8 text-sm text-zinc-700 dark:text-zinc-300">
         <section className="flex flex-col gap-2">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-[var(--ms-muted)]">
             What this is
           </h2>
           <p>
@@ -63,7 +55,7 @@ export function AboutPage() {
         </section>
 
         <section className="flex flex-col gap-2">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-[var(--ms-muted)]">
             Where the data comes from
           </h2>
           <p>
@@ -76,7 +68,7 @@ export function AboutPage() {
               Sources
             </Link>{" "}
             for the full per-dataset list, or this repo&apos;s own{" "}
-            <code className="rounded bg-zinc-200 px-1 py-0.5 text-xs dark:bg-zinc-800">
+            <code className="rounded bg-[var(--ms-surface-subtle)] px-1.5 py-0.5 text-xs text-[var(--ms-ink)]">
               data/*-methodology.md
             </code>{" "}
             files for the real coverage numbers and known gaps behind each one.
@@ -84,14 +76,14 @@ export function AboutPage() {
         </section>
 
         <section className="flex flex-col gap-2">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-[var(--ms-muted)]">
             Add to it, or just take it
           </h2>
           <p>
             This is open source (MIT licensed) — the whole point is that you don&apos;t need
             permission to use it. Adding a new dataset means implementing one small interface
             (
-            <code className="rounded bg-zinc-200 px-1 py-0.5 text-xs dark:bg-zinc-800">
+            <code className="rounded bg-[var(--ms-surface-subtle)] px-1.5 py-0.5 text-xs text-[var(--ms-ink)]">
               getValue()
             </code>{" "}
             returning a 0–100 concern score plus a one-line detail, per{" "}
@@ -149,13 +141,13 @@ export function AboutPage() {
         </section>
 
         <section className="flex flex-col gap-2">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-[var(--ms-muted)]">
             Support this project
           </h2>
           <p>Free and open source, always. A few ways to help — or just say hi:</p>
           <ul className="ml-4 list-disc">
             <li>
-              <strong className="text-zinc-900 dark:text-zinc-50">Use it, star it, file an issue.</strong>{" "}
+              <strong className="text-[var(--ms-ink)]">Use it, star it, file an issue.</strong>{" "}
               Honestly the best support an open-source project can get. →{" "}
               <a
                 href="https://tools.mdostal.com/mapstack"
@@ -167,7 +159,7 @@ export function AboutPage() {
               </a>
             </li>
             <li>
-              <strong className="text-zinc-900 dark:text-zinc-50">Hire me.</strong> I do
+              <strong className="text-[var(--ms-ink)]">Hire me.</strong> I do
               fractional-CTO and consulting work — fixing and scaling tech stacks. →{" "}
               <a href="https://mdostal.com/contact" target="_blank" rel="noreferrer" className="underline">
                 mdostal.com/contact
@@ -207,12 +199,13 @@ export function AboutPage() {
           <p>Always up for a conversation if any of it&apos;s useful to you.</p>
         </section>
 
-        <p className="text-xs text-zinc-500 dark:text-zinc-500">
+        <p className="text-xs text-[var(--ms-muted)]">
           MIT licensed. Directional, not authoritative — every layer documents its own sourcing
           and limitations; nothing here replaces official records, professional advice, or your
           own research.
         </p>
       </div>
     </main>
+    </div>
   );
 }

@@ -41,11 +41,11 @@ export function TrendReportPanel({ cityIds, active }: Props) {
 
   return (
     <div className="rounded-lg border border-zinc-200 p-3 text-sm dark:border-zinc-800">
-      <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+      <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--ms-muted)]">
         Historical trend
       </h2>
       {timeCapableLayers.length === 0 ? (
-        <p className="text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="text-xs text-[var(--ms-muted)]">
           No historical trend to show yet. None of the currently active layers have multi-year history to plot, and
           this app won&apos;t invent one. Many layers do carry real history now (crime, income, unemployment, and
           more) -- add one of those to see a real year-by-year trend for these cities.

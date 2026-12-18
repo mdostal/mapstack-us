@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import cities from "@data/cities.json";
 import { activeLayerKey, isSameLayer, resolveActiveLayer, type ActiveLayer } from "@/lib/active-layers";
 import { sortByKeys } from "@/lib/power-user/sort";
@@ -12,29 +12,13 @@ interface Props {
   year?: number | null;
   selectedCityId?: string | null;
   onSelectCity?: (cityId: string) => void;
-  /** Sort state is controlled by the parent (not local) so pu-4 can save and
-   * restore it as part of a named view. Ordered, primary first -- see
-   * sort.ts's header comment for why a list of these is a tie-break
-   * sequence, never a combined score. */
   sortKeys: SortSpec[];
   onSortKeysChange: (sortKeys: SortSpec[]) => void;
-  /** null = no filter applied (show all cities); a Set restricts rendered
-   * rows to those ids -- see FilterPanel / src/lib/db/filter.ts. */
   visibleCityIds?: Set<string> | null;
 }
 
-/**
- * Per-city comparison table: one column per selected (dataset, layer) pair,
- * each header carrying that dataset's methodology note IN THE HEADER (never
- * a footnote) so nothing reads as a single unexplained composite number --
- * see design-discussion.md §3.2/§3.3 (no cross-dataset combined score in
- * this epic; grill-record findings U1/P1). Clicking a column header sorts
- * by that single column only, matching pu-2's original single-click
- * behavior; shift-clicking a different column ADDS it as a tie-break key
- * rather than replacing the sort -- still no cross-column combination, just
- * a priority-ordered sequence of independent comparisons (see sort.ts).
- * Row click selects a city, syncing the shared `city` URL param (pu-3).
- */
+const PAGE_SIZES = [50, 100, 250, 600] as const;
+
 export function ComparisonTable({
   selected,
   year = null,
@@ -44,19 +28,42 @@ export function ComparisonTable({
   onSortKeysChange,
   visibleCityIds = null,
 }: Props) {
-  const context: DatasetTimeContext | undefined = year !== null ? { year } : undefined;
+  const context: DatasetTimeContext | undefined = useMemo(() => (year !== null ? { year } : undefined), [year]);
   const selectedRowRef = useRef<HTMLTableRowElement>(null);
+  const [pageSize, setPageSize] = useState<number>(600);
+  const [page, setPage] = useState<number>(0);
+  const [density, setDensity] = useState<"compact" | "full">("compact");
+
+  const visibleCities = useMemo(
+    () => (visibleCityIds ? cities.filter((c) => visibleCityIds.has(c.id)) : cities),
+    [visibleCityIds],
+  );
+
+  const sortedCities = useMemo(
+    () => sortByKeys(visibleCities, resolveSortKeys(sortKeys, context)),
+    [visibleCities, sortKeys, context],
+  );
+
+  const totalPages = Math.max(1, Math.ceil(sortedCities.length / pageSize));
+  const clampedPage = Math.min(page, totalPages - 1);
 
   useEffect(() => {
-    // Selecting a city via CitySearch (src/lib/db/client.ts-backed search)
-    // can select a row far outside the current scroll position -- scroll it
-    // into view rather than leaving the user to hunt for a highlighted row.
+    if (!selectedCityId) return;
+    const idx = sortedCities.findIndex((c) => c.id === selectedCityId);
+    if (idx >= 0) {
+      const targetPage = Math.floor(idx / pageSize);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setPage(targetPage);
+    }
+  }, [selectedCityId, sortedCities, pageSize]);
+
+  useEffect(() => {
     selectedRowRef.current?.scrollIntoView({ block: "nearest" });
-  }, [selectedCityId]);
+  }, [selectedCityId, clampedPage]);
 
   if (selected.length < 2) {
     return (
-      <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-zinc-300 p-8 text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
+      <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-[var(--ms-border)] bg-[var(--ms-surface-elevated)] p-8 text-sm text-[var(--ms-muted)]">
         Select 2+ layers on the left to compare cities.
       </div>
     );
@@ -64,12 +71,8 @@ export function ComparisonTable({
 
   const columns = selected.map((item) => ({ item, resolved: resolveActiveLayer(item) })).filter((c) => c.resolved);
 
-  /** Plain click: sort solely by this column (toggling direction on repeat
-   * clicks of the current sole key) -- identical to pu-2's original
-   * behavior. Shift-click: add this column as the next tie-break key, or
-   * toggle its direction in place if it's already one of the active keys,
-   * without disturbing the others. */
   function handleHeaderClick(item: ActiveLayer, shiftKey: boolean) {
+    setPage(0);
     if (shiftKey) {
       const existingIndex = sortKeys.findIndex((k) => isSameLayer(k.layer, item));
       if (existingIndex === -1) {
@@ -89,105 +92,199 @@ export function ComparisonTable({
     onSortKeysChange([{ layer: item, direction }]);
   }
 
-  const visibleCities = visibleCityIds ? cities.filter((c) => visibleCityIds.has(c.id)) : cities;
-
-  const sortedCities = sortByKeys(visibleCities, resolveSortKeys(sortKeys, context));
-
   if (visibleCityIds && visibleCityIds.size === 0) {
     return (
-      <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-zinc-300 p-8 text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
+      <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-[var(--ms-border)] bg-[var(--ms-surface-elevated)] p-8 text-sm text-[var(--ms-muted)]">
         No cities match your filter.
       </div>
     );
   }
 
+  const start = clampedPage * pageSize;
+  const end = Math.min(start + pageSize, sortedCities.length);
+  const pageCities = sortedCities.slice(start, end);
+
   return (
-    <div className="flex-1 overflow-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
-      <table className="w-full border-collapse text-left text-xs">
-        <thead className="sticky top-0 bg-zinc-50 dark:bg-zinc-900">
-          <tr>
-            <th scope="col" className="border-b border-zinc-200 px-3 py-2 font-semibold text-zinc-900 dark:border-zinc-800 dark:text-zinc-50">
-              City
-            </th>
-            {columns.map(({ item, resolved }) => {
-              const keyIndex = sortKeys.findIndex((k) => isSameLayer(k.layer, item));
-              const isSorted = keyIndex !== -1;
-              const keyDirection = isSorted ? sortKeys[keyIndex].direction : null;
-              const priority = sortKeys.length > 1 && isSorted ? keyIndex + 1 : null;
-              return (
-                <th
-                  key={activeLayerKey(item)}
-                  scope="col"
-                  aria-sort={isSorted ? (keyDirection === "asc" ? "ascending" : "descending") : "none"}
-                  className="border-b border-zinc-200 px-3 py-2 font-semibold text-zinc-900 dark:border-zinc-800 dark:text-zinc-50"
-                >
-                  <button
-                    type="button"
-                    onClick={(e) => handleHeaderClick(item, e.shiftKey)}
-                    title="Click to sort by this column. Shift-click to add it as a tie-break for the current sort."
-                    className="flex items-center gap-1 text-left hover:underline"
+    <div className="flex flex-1 flex-col overflow-hidden rounded-xl border border-[var(--ms-border)] bg-[var(--ms-surface-elevated)] shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ms-border)] bg-[var(--ms-surface-subtle)]/70 px-3 py-2 text-xs text-[var(--ms-muted)]">
+        <span className="font-medium tabular-nums text-[var(--ms-neutral)]">
+          Showing {start + 1}–{end} of {sortedCities.length} cities
+        </span>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setDensity((d) => (d === "compact" ? "full" : "compact"))}
+            aria-pressed={density === "full"}
+            className="min-h-[30px] rounded border border-[var(--ms-border)] bg-[var(--ms-surface-elevated)] px-2 py-0.5 text-xs font-medium text-[var(--ms-ink)] hover:bg-[var(--ms-surface-subtle)]"
+          >
+            {density === "compact" ? "Compact cells" : "Full details"}
+          </button>
+          <label className="flex items-center gap-1.5">
+            <span>Rows</span>
+            <select
+              aria-label="Rows per page"
+              value={pageSize}
+              onChange={(e) => {
+                setPageSize(Number(e.target.value));
+                setPage(0);
+              }}
+              className="min-h-[30px] rounded border border-[var(--ms-border)] bg-[var(--ms-surface-elevated)] px-1.5 py-0.5 text-xs font-medium text-[var(--ms-ink)]"
+            >
+              {PAGE_SIZES.map((size) => (
+                <option key={size} value={size}>
+                  {size >= cities.length ? "All" : size}
+                </option>
+              ))}
+            </select>
+          </label>
+          {totalPages > 1 && (
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                disabled={clampedPage === 0}
+                onClick={() => setPage((p) => Math.max(0, p - 1))}
+                className="min-h-[30px] rounded border border-[var(--ms-border)] bg-[var(--ms-surface-elevated)] px-2 py-0.5 font-medium text-[var(--ms-ink)] hover:bg-[var(--ms-surface-subtle)] disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                Prev
+              </button>
+              <span className="px-1 tabular-nums text-[var(--ms-neutral)]">
+                {clampedPage + 1}/{totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={clampedPage >= totalPages - 1}
+                onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+                className="min-h-[30px] rounded border border-[var(--ms-border)] bg-[var(--ms-surface-elevated)] px-2 py-0.5 font-medium text-[var(--ms-ink)] hover:bg-[var(--ms-surface-subtle)] disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                Next
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="max-h-[68vh] flex-1 overflow-auto">
+        <table className="w-full border-collapse text-left text-xs">
+          <thead className="sticky top-0 z-20 bg-[var(--ms-surface-subtle)] shadow-2xs">
+            <tr>
+              <th
+                scope="col"
+                className="sticky left-0 z-30 border-b border-r border-[var(--ms-border)] bg-[var(--ms-surface-subtle)] px-3 py-2.5 font-semibold text-[var(--ms-ink)]"
+              >
+                City
+              </th>
+              {columns.map(({ item, resolved }) => {
+                const keyIndex = sortKeys.findIndex((k) => isSameLayer(k.layer, item));
+                const isSorted = keyIndex !== -1;
+                const keyDirection = isSorted ? sortKeys[keyIndex].direction : null;
+                const priority = sortKeys.length > 1 && isSorted ? keyIndex + 1 : null;
+                const colLabel = `${resolved!.dataset.label}: ${resolved!.layer.label}`;
+                return (
+                  <th
+                    key={activeLayerKey(item)}
+                    scope="col"
+                    aria-sort={isSorted ? (keyDirection === "asc" ? "ascending" : "descending") : "none"}
+                    className="min-w-[170px] border-b border-[var(--ms-border)] px-3 py-2.5 font-semibold text-[var(--ms-ink)]"
                   >
-                    {resolved!.dataset.label}: {resolved!.layer.label}
-                    <span aria-hidden className="text-zinc-400">
-                      {isSorted ? (keyDirection === "asc" ? "↑" : "↓") : "↕"}
-                    </span>
-                    {priority !== null && (
-                      <span
-                        aria-hidden
-                        className="rounded-full bg-zinc-200 px-1 text-[10px] font-normal leading-tight text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300"
-                      >
-                        {priority}
-                      </span>
-                    )}
-                    {priority !== null && <span className="sr-only">(sort priority {priority})</span>}
-                  </button>
-                  <div className="mt-0.5 font-normal text-zinc-500 dark:text-zinc-400">
-                    {resolved!.dataset.description}{" "}
-                    <a
-                      href={resolved!.dataset.methodologyUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="underline"
+                    <button
+                      type="button"
+                      onClick={(e) => handleHeaderClick(item, e.shiftKey)}
+                      title="Click to sort by this column. Shift-click to add it as a tie-break for the current sort."
+                      className="flex items-center gap-1 text-left text-[var(--ms-ink)] hover:underline"
                     >
-                      See methodology
-                    </a>
-                  </div>
-                </th>
+                      {colLabel}
+                      <span aria-hidden className="text-[var(--ms-muted)]">
+                        {isSorted ? (keyDirection === "asc" ? "↑" : "↓") : "↕"}
+                      </span>
+                      {priority !== null && (
+                        <span
+                          aria-hidden
+                          className="rounded-full bg-[var(--ms-primary-soft)] px-1.5 py-0.5 text-[10px] font-semibold leading-tight text-[var(--ms-primary)]"
+                        >
+                          {priority}
+                        </span>
+                      )}
+                      {priority !== null && <span className="sr-only">(sort priority {priority})</span>}
+                    </button>
+                    <div className="mt-1 flex items-center gap-2 font-normal text-[var(--ms-muted)]">
+                      <a
+                        href={resolved!.dataset.methodologyUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`See methodology for ${resolved!.dataset.label}`}
+                        title={resolved!.dataset.description}
+                        className="font-medium text-[var(--ms-primary)] underline underline-offset-2"
+                      >
+                        See methodology
+                      </a>
+                    </div>
+                  </th>
+                );
+              })}
+            </tr>
+          </thead>
+          <tbody>
+            {pageCities.map((city) => {
+              const isSelected = selectedCityId === city.id;
+              return (
+                <tr
+                  key={city.id}
+                  ref={isSelected ? selectedRowRef : undefined}
+                  onClick={() => onSelectCity?.(city.id)}
+                  aria-selected={isSelected}
+                  className={`border-b border-[var(--ms-border)]/50 transition-colors ${
+                    isSelected
+                      ? "bg-[var(--ms-primary-soft)]"
+                      : "odd:bg-[var(--ms-surface-elevated)] even:bg-[var(--ms-surface)] hover:bg-[var(--ms-surface-subtle)]/70"
+                  } ${onSelectCity ? "cursor-pointer" : ""}`}
+                >
+                  <th
+                    scope="row"
+                    className={`sticky left-0 z-10 whitespace-nowrap border-r border-[var(--ms-border)]/60 px-3 py-2 font-semibold text-[var(--ms-ink)] ${
+                      isSelected ? "bg-[var(--ms-primary-soft)]" : "bg-inherit"
+                    }`}
+                  >
+                    {city.city}, {city.state}
+                  </th>
+                  {columns.map(({ item, resolved }) => {
+                    const result = resolved!.dataset.getValue(city.id, resolved!.layer.id, context);
+                    const pct = result ? Math.max(0, Math.min(100, Math.round(result.value))) : 0;
+                    return (
+                      <td
+                        key={activeLayerKey(item)}
+                        title={result?.detail}
+                        className="px-3 py-2 text-[var(--ms-neutral)] tabular-nums"
+                      >
+                        {!result ? (
+                          <span className="font-medium text-[var(--ms-muted)]">No data</span>
+                        ) : density === "full" ? (
+                          result.detail
+                        ) : (
+                          <div className="flex items-center gap-2">
+                            <span className="w-7 shrink-0 font-semibold text-[var(--ms-ink)]">{pct}</span>
+                            <span
+                              aria-hidden
+                              className="h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-[var(--ms-surface-subtle)]"
+                            >
+                              <span
+                                className="block h-full rounded-full bg-[var(--ms-primary)]"
+                                style={{ width: `${pct}%` }}
+                              />
+                            </span>
+                            {result.tier && (
+                              <span className="truncate text-[11px] text-[var(--ms-muted)]">{result.tier}</span>
+                            )}
+                          </div>
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
               );
             })}
-          </tr>
-        </thead>
-        <tbody>
-          {sortedCities.map((city) => {
-            const isSelected = selectedCityId === city.id;
-            return (
-              <tr
-                key={city.id}
-                ref={isSelected ? selectedRowRef : undefined}
-                onClick={() => onSelectCity?.(city.id)}
-                aria-selected={isSelected}
-                className={`${
-                  isSelected
-                    ? "bg-blue-50 dark:bg-blue-950"
-                    : "odd:bg-white even:bg-zinc-50 dark:odd:bg-black dark:even:bg-zinc-950"
-                } ${onSelectCity ? "cursor-pointer" : ""}`}
-              >
-                <th scope="row" className="whitespace-nowrap px-3 py-1.5 font-medium text-zinc-800 dark:text-zinc-100">
-                  {city.city}, {city.state}
-                </th>
-                {columns.map(({ item, resolved }) => {
-                  const result = resolved!.dataset.getValue(city.id, resolved!.layer.id, context);
-                  return (
-                    <td key={activeLayerKey(item)} className="px-3 py-1.5 text-zinc-700 dark:text-zinc-300">
-                      {result ? result.detail : <span className="text-zinc-400 dark:text-zinc-600">No data</span>}
-                    </td>
-                  );
-                })}
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
