@@ -1,40 +1,12 @@
-/**
- * Reduced-motion-safe UI motion helpers following the MapStack motion
- * vocabulary (dark-mode wipe via View Transitions API, instant fallback on
- * unsupported browsers or when prefers-reduced-motion: reduce is active).
- */
-export function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-    return true;
-  }
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
+import { themeWipe } from "./motion-kit.js";
 
-export function runThemeWipe(apply: () => void, origin?: { x: number; y: number }): void {
-  if (typeof document === "undefined" || prefersReducedMotion()) {
-    apply();
-    return;
-  }
-  const startTransition = (
-    document as Document & {
-      startViewTransition?: (cb: () => void) => { finished: Promise<void> };
-    }
-  ).startViewTransition;
-  if (typeof startTransition !== "function") {
-    apply();
-    return;
-  }
-  const x = origin?.x ?? window.innerWidth - 48;
-  const y = origin?.y ?? 28;
-  const maxRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-  document.documentElement.style.setProperty("--wipe-x", `${x}px`);
-  document.documentElement.style.setProperty("--wipe-y", `${y}px`);
-  document.documentElement.style.setProperty("--wipe-r", `${Math.ceil(maxRadius)}px`);
-  document.documentElement.dataset.themeWipe = "active";
-  const transition = startTransition.call(document, () => {
-    apply();
-  });
-  transition.finished.finally(() => {
-    delete document.documentElement.dataset.themeWipe;
-  });
+/**
+ * The dark-mode wipe from the dostal-tools motion kit: the new theme spreads from the toggle like ink.
+ * `apply` must change the theme synchronously (the transition snapshots before and after it).
+ * Without View Transitions (Firefox), under prefers-reduced-motion, or with <html data-motion="reduce">,
+ * `apply` runs and the theme simply changes. `from` is the click event: a pointer click starts the wipe
+ * at the pointer, a keyboard activation starts it at the control's centre.
+ */
+export function runThemeWipe(apply: () => void, from?: { clientX?: number; clientY?: number; currentTarget?: EventTarget | null }): void {
+  void themeWipe(apply, { from });
 }

@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState, type MouseEvent } from "react";
+import { flushSync } from "react-dom";
 import { useTheme } from "next-themes";
 import { runThemeWipe } from "@/lib/motion";
 
 const OPTIONS = ["light", "dark", "system"] as const;
 
 /** Tri-state light/dark/system toggle backed by next-themes, with a
- * reduced-motion-safe View Transitions radial wipe on change. */
+ * reduced-motion-safe radial wipe (the dostal-tools motion kit) on change. */
 export function ThemeToggle() {
   const { theme, resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -23,11 +24,8 @@ export function ThemeToggle() {
 
   function cycle(e: MouseEvent<HTMLButtonElement>) {
     const next = OPTIONS[(OPTIONS.indexOf(current as (typeof OPTIONS)[number]) + 1) % OPTIONS.length];
-    const rect = e.currentTarget.getBoundingClientRect();
-    runThemeWipe(() => setTheme(next), {
-      x: rect.left + rect.width / 2,
-      y: rect.top + rect.height / 2,
-    });
+    // next-themes applies the theme in an effect: flush it so the wipe sees the new theme straight away.
+    runThemeWipe(() => flushSync(() => setTheme(next)), e);
   }
 
   return (
