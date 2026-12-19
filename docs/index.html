@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MapStack US — Stack 41 public US datasets on one map</title>
   <meta name="description" content="Open-source US map-layer explorer. Pick from 41 real public datasets, overlay them with independent opacity and invert controls, and compare 512 cities locally." />
+  <meta name="theme-color" content="#1E3A5F" />
+  <link rel="canonical" href="https://mdostal.github.io/mapstack-us/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="MapStack US" />
+  <meta property="og:title" content="MapStack US: stack 41 public US datasets on one map" />
+  <meta property="og:description" content="Open-source US map-layer explorer. Overlay 41 public datasets across 512 cities with independent opacity and invert controls. MIT, client-side." />
+  <meta property="og:url" content="https://mdostal.github.io/mapstack-us/" />
+  <meta property="og:image" content="https://mdostal.github.io/mapstack-us/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="MapStack US: a sample stack of three layers on a US map with the headline Stack 41 public US datasets on one map." />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="assets/favicon.ico" sizes="any" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32" />
@@ -113,7 +125,7 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: no-preference) { html:not([data-motion="reduce"]) { scroll-behavior: smooth; } }
     body {
       margin: 0;
       background: var(--bg);
@@ -1005,6 +1017,37 @@
         transition-duration: 0.01ms !important;
       }
     }
+    html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  </style>
+  <!-- The kit stylesheet is only needed once an effect runs, so it loads without blocking first paint;
+       assets/motion.js waits for it before it starts the odometers. -->
+  <link rel="stylesheet" href="assets/motion-kit.css" media="print" onload="this.media='all'" data-mk-css />
+  <noscript><link rel="stylesheet" href="assets/motion-kit.css" /></noscript>
+  <style>
+    /* MapStack US Pages: motion tokens and the scroll reveal. Placed after the kit link so these tokens win. */
+    :root {
+      --mk-fast: 140ms;
+      --mk-base: 220ms;
+      --mk-slow: 480ms;
+      --mk-rest-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+    }
+    /* odometer digits keep the figure's weight and size */
+    .stat-val .mk-odo { vertical-align: top; }
+
+    /* scroll reveal (motion.js adds rv-wait only below the fold, and never under reduced motion) */
+    .rv-wait { opacity: 0; transform: translateY(14px); }
+    .rv-in {
+      opacity: 1;
+      transform: none;
+      transition: opacity var(--mk-slow) var(--mk-ease-out), transform var(--mk-slow) var(--mk-ease-out);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rv-wait { opacity: 1; transform: none; }
+    }
+    html[data-motion="reduce"] .rv-wait { opacity: 1; transform: none; }
   </style>
 </head>
 <body>
@@ -1079,11 +1122,11 @@
 
           <div class="hero-stats" aria-label="Key dataset coverage">
             <div class="stat-card">
-              <span class="stat-val">41</span>
+              <span class="stat-val" data-roll-from="00">41</span>
               <span class="stat-lbl">Public US datasets</span>
             </div>
             <div class="stat-card">
-              <span class="stat-val">512</span>
+              <span class="stat-val" data-roll-from="000">512</span>
               <span class="stat-lbl">Cities on one spine</span>
             </div>
             <div class="stat-card">
@@ -1148,7 +1191,7 @@
     </section>
 
     <!-- Tabbed Capabilities -->
-    <section id="capabilities" class="alt">
+    <section id="capabilities" class="alt" data-reveal>
       <div class="wrap">
         <span class="eyebrow">Capabilities</span>
         <h2>Built for visual scouting and spreadsheet rigor</h2>
@@ -1242,7 +1285,7 @@
     </section>
 
     <!-- Architecture & Trust -->
-    <section id="architecture">
+    <section id="architecture" data-reveal>
       <div class="wrap">
         <span class="eyebrow">Architecture &amp; trust</span>
         <h2>How the data flows from public agencies to your screen</h2>
@@ -1319,7 +1362,7 @@
     </section>
 
     <!-- Quickstart & MCP Setup -->
-    <section id="quickstart" class="alt">
+    <section id="quickstart" class="alt" data-reveal>
       <div class="wrap">
         <span class="eyebrow">Quickstart</span>
         <h2>Self-host or connect MCP in 60 seconds</h2>
@@ -1370,7 +1413,7 @@ pnpm dev</code></pre>
     </section>
 
     <!-- Collapsible, Filterable 41-Dataset Source Directory -->
-    <section id="sources">
+    <section id="sources" data-reveal>
       <div class="wrap">
         <span class="eyebrow">Every dataset, named</span>
         <h2>All 41 real public datasets &amp; agency sources</h2>
@@ -1447,7 +1490,7 @@ pnpm dev</code></pre>
     </section>
 
     <!-- Roadmap (consistent with release-one-readiness design discussion) -->
-    <section id="roadmap" class="alt">
+    <section id="roadmap" class="alt" data-reveal>
       <div class="wrap">
         <span class="eyebrow">Release status &amp; roadmap</span>
         <h2>What shipped, and what comes next</h2>
@@ -1502,7 +1545,7 @@ pnpm dev</code></pre>
     </section>
 
     <!-- Support -->
-    <section>
+    <section data-reveal>
       <div class="wrap">
         <span class="eyebrow">Open source &amp; community</span>
         <h2>Free and open source, always</h2>
@@ -1515,7 +1558,6 @@ pnpm dev</code></pre>
         </div>
         <p style="font-size:0.875rem;color:var(--muted);max-width:68ch">
           Built by Matt Dostal ·
-          <a href="https://tools.mdostal.com" target="_blank" rel="noreferrer">More tools</a> ·
           <a href="https://mdostal.com/contact" target="_blank" rel="noreferrer">Consulting</a> ·
           <a href="https://www.buymeacoffee.com/mdostal" target="_blank" rel="noreferrer">Buy a coffee</a>
         </p>
@@ -1539,6 +1581,7 @@ pnpm dev</code></pre>
         <a href="https://tools.mdostal.com/mapstack" target="_blank" rel="noreferrer">Open the live map</a>
         <a href="https://tools.mdostal.com/mapstack/sources" target="_blank" rel="noreferrer">In-app Sources</a>
         <a href="https://mdostal.github.io/allergy-locator/" target="_blank" rel="noreferrer">Allergy Locator</a>
+        <a href="https://tools.mdostal.com" target="_blank" rel="noreferrer">More tools</a>
       </div>
     </div>
   </footer>
@@ -1563,9 +1606,11 @@ pnpm dev</code></pre>
         lbl.textContent = mode.charAt(0).toUpperCase() + mode.slice(1);
       }
       apply(current);
-      btn.addEventListener('click', function() {
+      btn.addEventListener('click', function(event) {
         var next = modes[(modes.indexOf(current) + 1) % modes.length];
-        apply(next);
+        // assets/motion.js spreads the new theme from the button; without it the theme just changes.
+        if (window.mapstackThemeWipe) window.mapstackThemeWipe(function() { apply(next); }, event);
+        else apply(next);
       });
     })();
 
@@ -1881,5 +1926,6 @@ pnpm dev</code></pre>
       });
     })();
   </script>
+  <script type="module" src="assets/motion.js"></script>
 </body>
 </html>
