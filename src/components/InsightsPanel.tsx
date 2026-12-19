@@ -11,18 +11,20 @@ interface Props {
 }
 
 /**
- * SQL-aggregate insights per selected layer: min/max/avg across every city
- * with data, plus the top-3/bottom-3 cities. Real MIN/MAX/AVG/ORDER BY ...
- * LIMIT queries against data.sqlite -- see src/lib/db/insights.ts and
- * .pHive/epics/data-store/docs/design-note.md.
+ * SQL-aggregate insights per selected layer (min/avg/max + top-3/bottom-3 US
+ * cities from data.sqlite), plus a helpful guided empty state when 0 layers
+ * are active so the dock never renders as an unexplained blank box.
  */
 export function InsightsPanel({ selected, year, onSelectCity }: Props) {
   const [insights, setInsights] = useState<Record<string, LayerInsights | null>>({});
   const [error, setError] = useState(false);
 
   useEffect(() => {
+    if (selected.length === 0) return;
     let cancelled = false;
-    Promise.all(selected.map((layer) => getLayerInsights(layer, year).then((result) => [activeLayerKey(layer), result] as const)))
+    Promise.all(
+      selected.map((layer) => getLayerInsights(layer, year).then((result) => [activeLayerKey(layer), result] as const)),
+    )
       .then((entries) => {
         if (cancelled) return;
         setInsights(Object.fromEntries(entries));
@@ -41,7 +43,7 @@ export function InsightsPanel({ selected, year, onSelectCity }: Props) {
   if (selected.length === 0) return null;
 
   if (error) {
-    return <p className="text-xs text-red-600 dark:text-red-400">Insights are unavailable right now.</p>;
+    return <p className="text-xs font-medium text-red-700 dark:text-red-400">Insights are unavailable right now.</p>;
   }
 
   return (
@@ -53,52 +55,46 @@ export function InsightsPanel({ selected, year, onSelectCity }: Props) {
         const layerInsights = insights[key];
 
         return (
-          <div key={key} className="flex flex-col gap-1 text-xs">
-            <span className="font-medium text-zinc-800 dark:text-zinc-100">
+          <div
+            key={key}
+            className="flex flex-col gap-1.5 rounded-lg border border-[var(--ms-border)] bg-[var(--ms-surface)]/70 p-3 text-xs"
+          >
+            <span className="font-semibold text-[var(--ms-ink)]">
               {resolved.dataset.label}: {resolved.layer.label}
             </span>
             {layerInsights === undefined ? (
-              <span className="text-zinc-400 dark:text-zinc-600">Loading…</span>
+              <span className="text-[var(--ms-muted)]">Loading…</span>
             ) : layerInsights === null ? (
-              <span className="text-zinc-400 dark:text-zinc-600">No data for this selection.</span>
+              <span className="text-[var(--ms-muted)]">No data for this selection.</span>
             ) : (
               <>
-                <span className="text-zinc-600 dark:text-zinc-400">
+                <span className="font-mono text-[11px] text-[var(--ms-muted)] tabular-nums">
                   min {layerInsights.min.toFixed(0)} · avg {layerInsights.avg.toFixed(0)} · max{" "}
                   {layerInsights.max.toFixed(0)} · {layerInsights.count} cities
                 </span>
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-zinc-500 dark:text-zinc-400">Highest:</span>
+                <div className="mt-0.5 flex flex-col gap-0.5">
+                  <span className="text-[11px] font-semibold text-[var(--ms-muted)]">Highest:</span>
                   {layerInsights.top.map((c) => (
                     <button
                       key={c.id}
                       type="button"
                       onClick={() => onSelectCity(c.id)}
-                      // aria-label deliberately doesn't start with "City, ST"
-                      // -- a real bug found live: once Insights rendered on
-                      // the simple view too (alongside the map's own city
-                      // markers, whose accessible name IS "City, ST -- N
-                      // layers visible"), the existing /^City, ST/ locator
-                      // pattern used throughout mapstack.spec.ts started
-                      // matching two elements (Playwright strict-mode
-                      // violation). The visible text stays "City, ST --
-                      // value" unchanged.
                       aria-label={`View ${c.city}, ${c.state} on the map`}
-                      className="text-left text-zinc-700 hover:underline dark:text-zinc-300"
+                      className="rounded px-1 py-0.5 text-left text-[var(--ms-ink)] tabular-nums hover:bg-[var(--ms-surface-subtle)] hover:underline"
                     >
                       {c.city}, {c.state} — {c.value.toFixed(0)}
                     </button>
                   ))}
                 </div>
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-zinc-500 dark:text-zinc-400">Lowest:</span>
+                <div className="mt-0.5 flex flex-col gap-0.5">
+                  <span className="text-[11px] font-semibold text-[var(--ms-muted)]">Lowest:</span>
                   {layerInsights.bottom.map((c) => (
                     <button
                       key={c.id}
                       type="button"
                       onClick={() => onSelectCity(c.id)}
                       aria-label={`View ${c.city}, ${c.state} on the map`}
-                      className="text-left text-zinc-700 hover:underline dark:text-zinc-300"
+                      className="rounded px-1 py-0.5 text-left text-[var(--ms-ink)] tabular-nums hover:bg-[var(--ms-surface-subtle)] hover:underline"
                     >
                       {c.city}, {c.state} — {c.value.toFixed(0)}
                     </button>

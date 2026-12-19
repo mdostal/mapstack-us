@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MapStack US — W3C Design Tokens Preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+body{margin:0;padding:36px 24px 64px;font-family:'Geist',sans-serif;background:#F6F7F9;color:#0F172A;}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:36px;}
+h1{margin:0;font-size:32px;color:#1E3A5F;} h2{margin:0 0 14px;font-size:20px;color:#1E3A5F;border-bottom:1px solid #CBD5E1;padding-bottom:6px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;}
+.swatch{background:#fff;border:1px solid #CBD5E1;border-radius:10px;padding:12px;}
+.chip{height:64px;border-radius:6px;border:1px solid rgba(15,23,42,.12);margin-bottom:8px;}
+code{font-family:'Geist Mono',monospace;font-size:12px;color:#475569;display:block;}
+.swatch p{margin:6px 0 0;font-size:12px;color:#334155;}
+.card{background:#fff;border:1px solid #CBD5E1;border-radius:10px;padding:18px;}
+.trow{display:flex;align-items:baseline;gap:16px;padding:8px 0;border-bottom:1px dashed #CBD5E1;}
+.trow code{width:160px;flex-shrink:0;}
+.srow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:18px;}
+.sitem{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#475569;}
+.sbox{background:#1E3A5F;border-radius:4px;}
+.rrow{display:flex;flex-wrap:wrap;gap:16px;}
+.rbox{width:96px;height:68px;background:#fff;border:2px solid #1E3A5F;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:#1E3A5F;}
+pre{background:#0B1120;color:#E2E8F0;padding:16px;border-radius:10px;overflow:auto;font-family:'Geist Mono',monospace;font-size:12px;}
+</style>
+</head>
+<body><div class="wrap">
+<div><h1>MapStack US — Design Tokens</h1><p style="color:#475569;margin:6px 0 0;">W3C Design Token JSON wired into CSS custom properties and Tailwind v4 theme variables.</p></div>
+<section><h2>Color Tokens</h2><div class="grid"><div class="swatch"><div class="chip" style="background:#1E3A5F"></div><strong>color.primary</strong><code>#1E3A5F</code><p>Atlas Indigo — primary actions, brand mark, active states (light)</p></div><div class="swatch"><div class="chip" style="background:#7DD3FC"></div><strong>color.primary-dark</strong><code>#7DD3FC</code><p>Atlas Sky — primary accent in dark mode</p></div><div class="swatch"><div class="chip" style="background:#B44C12"></div><strong>color.secondary</strong><code>#B44C12</code><p>Meridian Copper — inverted layers, custom overlays, secondary focal accent (light)</p></div><div class="swatch"><div class="chip" style="background:#F59E0B"></div><strong>color.secondary-dark</strong><code>#F59E0B</code><p>Meridian Amber — secondary accent in dark mode</p></div><div class="swatch"><div class="chip" style="background:#334155"></div><strong>color.neutral</strong><code>#334155</code><p>Survey Slate — body text and map chrome (light)</p></div><div class="swatch"><div class="chip" style="background:#CBD5E1"></div><strong>color.neutral-dark</strong><code>#CBD5E1</code><p>Survey Mist — body text in dark mode</p></div><div class="swatch"><div class="chip" style="background:#475569"></div><strong>color.muted</strong><code>#475569</code><p>Legend Slate — AA-compliant captions and legend endpoints (light)</p></div><div class="swatch"><div class="chip" style="background:#94A3B8"></div><strong>color.muted-dark</strong><code>#94A3B8</code><p>Legend Silver — AA-compliant captions in dark mode</p></div><div class="swatch"><div class="chip" style="background:#F6F7F9"></div><strong>color.surface</strong><code>#F6F7F9</code><p>Drafting Vellum — app page canvas (light)</p></div><div class="swatch"><div class="chip" style="background:#0B1120"></div><strong>color.surface-dark</strong><code>#0B1120</code><p>Cartographic Night — app page canvas (dark)</p></div><div class="swatch"><div class="chip" style="background:#FFFFFF"></div><strong>color.surface-elevated</strong><code>#FFFFFF</code><p>Map Sheet White — cards, map container, popovers (light)</p></div><div class="swatch"><div class="chip" style="background:#111A2E"></div><strong>color.surface-elevated-dark</strong><code>#111A2E</code><p>Deep Chart — elevated surfaces (dark)</p></div><div class="swatch"><div class="chip" style="background:#CBD5E1"></div><strong>color.border</strong><code>#CBD5E1</code><p>Gridline Hairline — structural borders (light)</p></div><div class="swatch"><div class="chip" style="background:#26354D"></div><strong>color.border-dark</strong><code>#26354D</code><p>Night Gridline — structural borders (dark)</p></div></div></section>
+<section><h2>Typography Scale</h2><div class="card"><div class="trow"><code>typography.scale-xs</code><span style="font-size:12px">MapStack US — 512 cities (12px)</span></div><div class="trow"><code>typography.scale-sm</code><span style="font-size:14px">MapStack US — 512 cities (14px)</span></div><div class="trow"><code>typography.scale-base</code><span style="font-size:16px">MapStack US — 512 cities (16px)</span></div><div class="trow"><code>typography.scale-lg</code><span style="font-size:20px">MapStack US — 512 cities (20px)</span></div><div class="trow"><code>typography.scale-xl</code><span style="font-size:24px">MapStack US — 512 cities (24px)</span></div><div class="trow"><code>typography.scale-2xl</code><span style="font-size:32px">MapStack US — 512 cities (32px)</span></div><div class="trow"><code>typography.scale-3xl</code><span style="font-size:40px">MapStack US — 512 cities (40px)</span></div></div></section>
+<section><h2>Spacing Scale</h2><div class="card"><div class="srow"><div class="sitem"><div class="sbox" style="width:4px;height:4px"></div><code>spacing.1</code><span>4px</span></div><div class="sitem"><div class="sbox" style="width:8px;height:8px"></div><code>spacing.2</code><span>8px</span></div><div class="sitem"><div class="sbox" style="width:12px;height:12px"></div><code>spacing.3</code><span>12px</span></div><div class="sitem"><div class="sbox" style="width:16px;height:16px"></div><code>spacing.4</code><span>16px</span></div><div class="sitem"><div class="sbox" style="width:24px;height:24px"></div><code>spacing.6</code><span>24px</span></div><div class="sitem"><div class="sbox" style="width:32px;height:32px"></div><code>spacing.8</code><span>32px</span></div><div class="sitem"><div class="sbox" style="width:48px;height:48px"></div><code>spacing.12</code><span>48px</span></div><div class="sitem"><div class="sbox" style="width:64px;height:64px"></div><code>spacing.16</code><span>64px</span></div></div></div></section>
+<section><h2>Border Radius</h2><div class="rrow"><div class="rbox" style="border-radius:6px"><code>small</code><span>6px</span></div><div class="rbox" style="border-radius:10px"><code>medium</code><span>10px</span></div><div class="rbox" style="border-radius:16px"><code>large</code><span>16px</span></div><div class="rbox" style="border-radius:9999px"><code>full</code><span>9999px</span></div></div></section>
+<section><h2>Raw W3C Tokens JSON</h2><details><summary style="cursor:pointer;font-weight:600;color:#1E3A5F;">Show tokens.json</summary><pre>{
+  &quot;color&quot;: {
+    &quot;primary&quot;: {
+      &quot;value&quot;: &quot;#1E3A5F&quot;,
+      &quot;type&quot;: &quot;color&quot;,
+      &quot;description&quot;: &quot;Atlas Indigo \u2014 primary actions, brand mark, active states (light)&quot;
+    },
+    &quot;primary-dark&quot;: {
+      &quot;value&quot;: &quot;#7DD3FC&quot;,
+      &quot;type&quot;: &quot;color&quot;,
+      &quot;description&quot;: &quot;Atlas Sky \u2014 primary accent in dark mode&quot;
+    },
+    &quot;secondary&quot;: {
+      &quot;value&quot;: &quot;#B44C12&quot;,
+      &quot;type&quot;: &quot;color&quot;,
+      &quot;description&quot;: &quot;Meridian Copper \u2014 inverted layers, custom overlays, secondary focal accent (light)&quot;
+    },
+    &quot;secondary-dark&quot;: {
+      &quot;value&quot;: &quot;#F59E0B&quot;,
+      &quot;type&quot;: &quot;color&quot;,
+      &quot;description&quot;: &quot;Meridian Amber \u2014 secondary accent in dark mode&quot;
+    },
+    &quot;neutral&quot;: {
+      &quot;value&quot;: &quot;#334155&quot;,
+      &quot;type&quot;: &quot;color&quot;,
+      &quot;description&quot;: &quot;Survey Slate \u2014 body text and map chrome (light)&quot;
+    },
+    &quot;neutral-dark&quot;: {
+      &quot;value&quot;: &quot;#CBD5E1&quot;,
+      &quot;type&quot;: &quot;color&quot;,
+      &quot;description&quot;: &quot;Survey Mist \u2014 body text in dark mode&quot;
+    },
+    &quot;muted&quot;: {
+      &quot;value&quot;: &quot;#475569&quot;,
+      &quot;type&quot;: &quot;color&quot;,
+      &quot;description&quot;: &quot;Legend Slate \u2014 AA-compliant captions and legend endpoints (light)&quot;
+    },
+    &quot;muted-dark&quot;: {
+      &quot;value&quot;: &quot;#94A3B8&quot;,
+      &quot;type&quot;: &quot;color&quot;,
+      &quot;description&quot;: &quot;Legend Silver \u2014 AA-compliant captions in dark mode&quot;
+    },
+    &quot;surface&quot;: {
+      &quot;value&quot;: &quot;#F6F7F9&quot;,
+      &quot;type&quot;: &quot;color&quot;,
+      &quot;description&quot;: &quot;Drafting Vellum \u2014 app page canvas (light)&quot;
+    },
+    &quot;surface-dark&quot;: {
+      &quot;value&quot;: &quot;#0B1120&quot;,
+      &quot;type&quot;: &quot;color&quot;,
+      &quot;description&quot;: &quot;Cartographic Night \u2014 app page canvas (dark)&quot;
+    },
+    &quot;surface-elevated&quot;: {
+      &quot;value&quot;: &quot;#FFFFFF&quot;,
+      &quot;type&quot;: &quot;color&quot;,
+      &quot;description&quot;: &quot;Map Sheet White \u2014 cards, map container, popovers (light)&quot;
+    },
+    &quot;surface-elevated-dark&quot;: {
+      &quot;value&quot;: &quot;#111A2E&quot;,
+      &quot;type&quot;: &quot;color&quot;,
+      &quot;description&quot;: &quot;Deep Chart \u2014 elevated surfaces (dark)&quot;
+    },
+    &quot;border&quot;: {
+      &quot;value&quot;: &quot;#CBD5E1&quot;,
+      &quot;type&quot;: &quot;color&quot;,
+      &quot;description&quot;: &quot;Gridline Hairline \u2014 structural borders (light)&quot;
+    },
+    &quot;border-dark&quot;: {
+      &quot;value&quot;: &quot;#26354D&quot;,
+      &quot;type&quot;: &quot;color&quot;,
+      &quot;description&quot;: &quot;Night Gridline \u2014 structural borders (dark)&quot;
+    }
+  },
+  &quot;typography&quot;: {
+    &quot;font-heading&quot;: {
+      &quot;value&quot;: &quot;Geist&quot;,
+      &quot;type&quot;: &quot;fontFamily&quot;
+    },
+    &quot;font-body&quot;: {
+      &quot;value&quot;: &quot;Geist&quot;,
+      &quot;type&quot;: &quot;fontFamily&quot;
+    },
+    &quot;font-mono&quot;: {
+      &quot;value&quot;: &quot;Geist Mono&quot;,
+      &quot;type&quot;: &quot;fontFamily&quot;
+    },
+    &quot;scale-xs&quot;: {
+      &quot;value&quot;: &quot;12px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;scale-sm&quot;: {
+      &quot;value&quot;: &quot;14px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;scale-base&quot;: {
+      &quot;value&quot;: &quot;16px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;scale-lg&quot;: {
+      &quot;value&quot;: &quot;20px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;scale-xl&quot;: {
+      &quot;value&quot;: &quot;24px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;scale-2xl&quot;: {
+      &quot;value&quot;: &quot;32px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;scale-3xl&quot;: {
+      &quot;value&quot;: &quot;40px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    }
+  },
+  &quot;spacing&quot;: {
+    &quot;1&quot;: {
+      &quot;value&quot;: &quot;4px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;2&quot;: {
+      &quot;value&quot;: &quot;8px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;3&quot;: {
+      &quot;value&quot;: &quot;12px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;4&quot;: {
+      &quot;value&quot;: &quot;16px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;6&quot;: {
+      &quot;value&quot;: &quot;24px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;8&quot;: {
+      &quot;value&quot;: &quot;32px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;12&quot;: {
+      &quot;value&quot;: &quot;48px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;16&quot;: {
+      &quot;value&quot;: &quot;64px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    }
+  },
+  &quot;border-radius&quot;: {
+    &quot;small&quot;: {
+      &quot;value&quot;: &quot;6px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;medium&quot;: {
+      &quot;value&quot;: &quot;10px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;large&quot;: {
+      &quot;value&quot;: &quot;16px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    },
+    &quot;full&quot;: {
+      &quot;value&quot;: &quot;9999px&quot;,
+      &quot;type&quot;: &quot;dimension&quot;
+    }
+  }
+}</pre></details></section>
+</div></body></html>

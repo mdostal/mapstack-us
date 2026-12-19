@@ -5,25 +5,132 @@
    explicit user choice always wins over system preference. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* MapStack US Design Tokens (.pHive/brand/tokens.json)
+   Palette: Atlas Indigo (#1E3A5F) + Meridian Copper (#B44C12)
+   Surface: Drafting Vellum (#F6F7F9) / Cartographic Night (#0B1120)
+   Every text/surface pair meets WCAG AA (>= 4.5:1) in both light and dark themes. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ms-primary: #1e3a5f;
+  --ms-primary-hover: #152b47;
+  --ms-primary-soft: #e6eef7;
+  --ms-primary-ink: #ffffff;
+  --ms-secondary: #b44c12;
+  --ms-secondary-soft: #fef3e8;
+  --ms-secondary-ink: #7c2d12;
+  --ms-ink: #0f172a;
+  --ms-neutral: #334155;
+  --ms-muted: #475569;
+  --ms-surface: #f6f7f9;
+  --ms-surface-elevated: #ffffff;
+  --ms-surface-subtle: #edf1f6;
+  --ms-border: #cbd5e1;
+  --ms-border-strong: #94a3b8;
+  --background: var(--ms-surface);
+  --foreground: var(--ms-ink);
 }
 
 .dark {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+  --ms-primary: #7dd3fc;
+  --ms-primary-hover: #bae6fd;
+  --ms-primary-soft: #132642;
+  --ms-primary-ink: #081221;
+  --ms-secondary: #f59e0b;
+  --ms-secondary-soft: #312109;
+  --ms-secondary-ink: #fde68a;
+  --ms-ink: #f8fafc;
+  --ms-neutral: #cbd5e1;
+  --ms-muted: #94a3b8;
+  --ms-surface: #0b1120;
+  --ms-surface-elevated: #111a2e;
+  --ms-surface-subtle: #18253e;
+  --ms-border: #26354d;
+  --ms-border-strong: #3b5070;
+  --background: var(--ms-surface);
+  --foreground: var(--ms-ink);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-brand-primary: var(--ms-primary);
+  --color-brand-secondary: var(--ms-secondary);
+  --color-brand-surface: var(--ms-surface);
+  --color-brand-elevated: var(--ms-surface-elevated);
+  --color-brand-border: var(--ms-border);
+  --color-brand-muted: var(--ms-muted);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  background: var(--ms-surface);
+  color: var(--ms-ink);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ms-primary);
+  outline-offset: 2px;
+}
+
+/* Motion vocabulary: layer add/reorder transitions (reduced-motion safe) */
+@keyframes ms-layer-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ms-layer-reorder {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ms-secondary) 45%, transparent);
+    transform: scale(1.01);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+    transform: scale(1);
+  }
+}
+
+.ms-layer-enter {
+  animation: ms-layer-enter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ms-layer-reorder {
+  animation: ms-layer-reorder 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Dark-mode circular radial wipe via View Transitions API */
+html[data-theme-wipe="active"]::view-transition-old(root),
+html[data-theme-wipe="active"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-theme-wipe="active"]::view-transition-new(root) {
+  animation: ms-theme-wipe 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ms-theme-wipe {
+  from {
+    clip-path: circle(0px at var(--wipe-x, 95%) var(--wipe-y, 28px));
+  }
+  to {
+    clip-path: circle(var(--wipe-r, 150vmax) at var(--wipe-x, 95%) var(--wipe-y, 28px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-layer-enter,
+  .ms-layer-reorder {
+    animation: none !important;
+  }
+  html[data-theme-wipe="active"]::view-transition-new(root),
+  html[data-theme-wipe="active"]::view-transition-old(root) {
+    animation: none !important;
+  }
 }

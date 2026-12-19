@@ -45,13 +45,13 @@ export function CityRankingPanel({ active, year, weights, onSelectCity, cityIds 
   }, [active, year, weights, cityIds, ascending]);
 
   if (active.length === 0) {
-    return <p className="text-xs text-zinc-500 dark:text-zinc-400">Add at least one layer to rank cities by it.</p>;
+    return <p className="text-xs text-[var(--ms-muted)]">Add at least one layer to rank cities by it.</p>;
   }
 
   return (
     <div className="flex flex-col gap-2 text-xs">
       <div className="flex items-center justify-between">
-        <p className="text-zinc-500 dark:text-zinc-400">
+        <p className="text-[var(--ms-muted)]">
           {ranked.length} {cityIds ? "compared" : "real"} cities scored, using your active layers
           {Object.keys(weights).length > 0 ? " and your blend weights" : " at equal weight"}.
         </p>
@@ -71,7 +71,7 @@ export function CityRankingPanel({ active, year, weights, onSelectCity, cityIds 
               onClick={() => onSelectCity(r.city.id)}
               className="flex min-w-0 flex-1 items-center gap-2 text-left hover:underline"
             >
-              <span className="w-6 shrink-0 text-right text-zinc-400 dark:text-zinc-500">{i + 1}</span>
+              <span className="w-6 shrink-0 text-right text-[var(--ms-muted)]">{i + 1}</span>
               <span className="truncate text-zinc-800 dark:text-zinc-100">
                 {r.city.city}, {r.city.state}
               </span>

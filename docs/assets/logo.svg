@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- MapStack US — 3-strata parallel topographic M mark (from D2 C2) -->
+  <path d="M9 21H17.5L24.5 13L32 20.5L39.5 13L46.5 21H55" stroke="#1E3A5F" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M9 35.5H17.5L24.5 27.5L32 35L39.5 27.5L46.5 35.5H55" stroke="#C2541A" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M9 50H17.5L24.5 42L32 49.5L39.5 42L46.5 50H55" stroke="#2B7A9B" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

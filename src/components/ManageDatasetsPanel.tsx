@@ -7,45 +7,62 @@ interface Props {
   onChange: (hiddenIds: string[]) => void;
 }
 
-/**
- * A checklist to hide datasets you don't care about from the "+ Add
- * layer"/Layers pickers -- pure declutter, not a data toggle. A hidden
- * dataset's layers, if already active, stay active and keep showing
- * everywhere else (map, table, CSV, legends) -- see
- * lib/dataset-visibility.ts's own doc comment for why that's safe.
- * Shared between the simple view (MapstackApp.tsx) and /advanced
- * (PowerUserPanel.tsx) so hiding a dataset in one place is consistent
- * with the other -- both read/write the same localStorage key.
- */
 export function ManageDatasetsPanel({ hiddenIds, onChange }: Props) {
   function toggle(id: string) {
     onChange(hiddenIds.includes(id) ? hiddenIds.filter((h) => h !== id) : [...hiddenIds, id]);
   }
 
+  const visibleCount = DATASETS.length - hiddenIds.length;
+
   return (
-    <div className="flex flex-col gap-1">
-      <p className="text-xs text-zinc-500 dark:text-zinc-400">
-        Uncheck a dataset to hide it from the add-layer pickers. Layers you&apos;ve already added
-        stay active either way.
+    <div className="flex flex-col gap-2">
+      <p className="text-xs leading-relaxed text-[var(--ms-muted)]">
+        Uncheck a dataset to hide it from the add-layer pickers. Already-active layers stay on the map.
       </p>
-      {DATASETS.map((dataset) => {
-        const hidden = hiddenIds.includes(dataset.id);
-        return (
-          <label
-            key={dataset.id}
-            htmlFor={`manage-dataset-${dataset.id}`}
-            className="flex items-center gap-2 rounded px-1 py-0.5 text-xs text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <span className="font-medium tabular-nums text-[var(--ms-neutral)]">
+          {visibleCount} of {DATASETS.length} visible
+        </span>
+        <span className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onChange([])}
+            disabled={hiddenIds.length === 0}
+            className="font-medium text-[var(--ms-primary)] underline underline-offset-2 disabled:opacity-45 disabled:no-underline"
           >
-            <input
-              id={`manage-dataset-${dataset.id}`}
-              type="checkbox"
-              checked={!hidden}
-              onChange={() => toggle(dataset.id)}
-            />
-            {dataset.label}
-          </label>
-        );
-      })}
+            Show all
+          </button>
+          <button
+            type="button"
+            onClick={() => onChange(DATASETS.map((d) => d.id))}
+            disabled={hiddenIds.length === DATASETS.length}
+            className="font-medium text-[var(--ms-primary)] underline underline-offset-2 disabled:opacity-45 disabled:no-underline"
+          >
+            Hide all
+          </button>
+        </span>
+      </div>
+      <div className="flex max-h-52 flex-col gap-0.5 overflow-y-auto rounded-md border border-[var(--ms-border)] bg-[var(--ms-surface)] p-1.5">
+        {DATASETS.map((dataset) => {
+          const hidden = hiddenIds.includes(dataset.id);
+          return (
+            <label
+              key={dataset.id}
+              htmlFor={`manage-dataset-${dataset.id}`}
+              className="flex min-h-[34px] cursor-pointer items-center gap-2.5 rounded px-2 py-1 text-xs font-medium text-[var(--ms-ink)] hover:bg-[var(--ms-surface-subtle)]"
+            >
+              <input
+                id={`manage-dataset-${dataset.id}`}
+                type="checkbox"
+                checked={!hidden}
+                onChange={() => toggle(dataset.id)}
+                className="h-4 w-4 accent-[var(--ms-primary)]"
+              />
+              <span>{dataset.label}</span>
+            </label>
+          );
+        })}
+      </div>
     </div>
   );
 }

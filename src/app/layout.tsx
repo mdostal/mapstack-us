@@ -13,24 +13,20 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// Stacked-layers mark -- the app's own core UX metaphor (add a layer, stack
-// as many as you want) -- in a distinct blue, on a dark rounded square.
-// Real files under public/ (favicon.ico/.svg, apple-touch-icon.png) rendered
-// from this same design, replacing the old data-URI-only favicon so the tab
-// icon is a real cacheable asset rather than an inline string on every page.
 // basePath isn't auto-applied to metadata.icons string paths (only to
-// <Link>/<Image>/router navigation -- see next.config.ts's own comment on
-// this exact gap), so it's prefixed explicitly here, same as
+// <Link>/<Image>/router navigation), so it's prefixed explicitly here, same as
 // NEXT_PUBLIC_BASE_PATH's other client-side use in lib/db/client.ts.
 const BASE_PATH = process.env.E2E_NO_BASE_PATH ? "" : "/mapstack";
 
 export const metadata: Metadata = {
   title: "Mapstack",
-  description: "Open-source US map layers -- pick datasets, overlay them, find what matters to you.",
+  description: "Open-source US map layers — pick public datasets, overlay them, and compare 512 cities.",
   icons: {
     icon: [
       { url: `${BASE_PATH}/favicon.ico`, sizes: "any" },
       { url: `${BASE_PATH}/favicon.svg`, type: "image/svg+xml" },
+      { url: `${BASE_PATH}/favicon-32.png`, type: "image/png", sizes: "32x32" },
+      { url: `${BASE_PATH}/favicon-16.png`, type: "image/png", sizes: "16x16" },
     ],
     apple: `${BASE_PATH}/apple-touch-icon.png`,
   },
@@ -47,10 +43,10 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col bg-[var(--ms-surface)] text-[var(--ms-ink)]">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-blue-600 focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-[var(--ms-primary)] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-[var(--ms-primary-ink)] focus:shadow-lg"
         >
           Skip to main content
         </a>

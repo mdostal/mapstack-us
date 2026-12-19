@@ -67,7 +67,7 @@ export function FormulaPanel({
             {untunable.length === 1 ? "1 other layer" : `${untunable.length} other layers`} with no tunable
             formula
           </span>
-          <p className="text-zinc-500 dark:text-zinc-400">
+          <p className="text-[var(--ms-muted)]">
             Modeled directly (climate-zone lookup or real government rate), not a weighted formula, for:{" "}
             {untunable.map(({ layer, resolved }, i) => (
               <span key={activeLayerKey(layer)}>
@@ -156,7 +156,7 @@ function GrassFormulaEditor({
       </p>
 
       <p className="font-medium text-zinc-700 dark:text-zinc-300">Two ways to see Grass on the map:</p>
-      <ul className="list-inside list-disc text-zinc-600 dark:text-zinc-400">
+      <ul className="list-inside list-disc text-[var(--ms-neutral)]">
         <li>
           <b className="text-zinc-800 dark:text-zinc-100">Shipped</b> — the real, validated score
           (weights fixed at 1.0×). Already showing whenever Grass is checked in Layers, no setup
@@ -185,19 +185,19 @@ function GrassFormulaEditor({
       </div>
 
       {!selectedCityId ? (
-        <p className="text-zinc-500 dark:text-zinc-400">
+        <p className="text-[var(--ms-muted)]">
           Click a city (in the table or search) to see and adjust its component breakdown below —
           the toggle above already works map-wide without one.
         </p>
       ) : !components ? (
-        <p className="text-zinc-500 dark:text-zinc-400">No formula data for this city.</p>
+        <p className="text-[var(--ms-muted)]">No formula data for this city.</p>
       ) : (
         <>
           {FORMULA_COMPONENT_KEYS.map((key) => (
             <div key={key} className="flex flex-col gap-0.5">
               <label
                 htmlFor={`formula-weight-${key}`}
-                className="flex justify-between text-zinc-600 dark:text-zinc-400"
+                className="flex justify-between text-[var(--ms-neutral)]"
               >
                 <span>{FORMULA_COMPONENT_LABELS[key]}</span>
                 <span>
@@ -218,10 +218,10 @@ function GrassFormulaEditor({
           ))}
 
           <div className="mt-1 flex items-baseline justify-between">
-            <span className="text-zinc-600 dark:text-zinc-400">
+            <span className="text-[var(--ms-neutral)]">
               Shipped score: <b className="text-zinc-800 dark:text-zinc-100">{shippedScore}</b>
             </span>
-            <span className="text-zinc-600 dark:text-zinc-400">
+            <span className="text-[var(--ms-neutral)]">
               Your weights: <b className="text-zinc-800 dark:text-zinc-100">{adjustedScore}</b>
             </span>
           </div>

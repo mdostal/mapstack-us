@@ -59,7 +59,7 @@ export function FilterPanel({ selected, year, onFilterChange }: Props) {
 
   return (
     <div className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
-      <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+      <h2 className="text-xs font-semibold uppercase tracking-wide text-[var(--ms-muted)]">
         Filter by threshold
       </h2>
       {selected.map((layer) => {
@@ -69,7 +69,7 @@ export function FilterPanel({ selected, year, onFilterChange }: Props) {
         const t = thresholds[key];
         return (
           <div key={key} className="flex flex-col gap-1">
-            <span className="text-xs text-zinc-600 dark:text-zinc-400">
+            <span className="text-xs text-[var(--ms-neutral)]">
               {resolved.dataset.label}: {resolved.layer.label}
             </span>
             <div className="flex items-center gap-1">
@@ -86,7 +86,7 @@ export function FilterPanel({ selected, year, onFilterChange }: Props) {
                 onChange={(e) => setThreshold(key, "min", e.target.value)}
                 className="w-16 rounded border border-zinc-200 bg-transparent px-1.5 py-1 text-xs dark:border-zinc-700"
               />
-              <span className="text-xs text-zinc-400">–</span>
+              <span className="text-xs text-[var(--ms-muted)]">–</span>
               <label htmlFor={`filter-max-${key}`} className="sr-only">
                 Maximum {resolved.dataset.label}: {resolved.layer.label}
               </label>

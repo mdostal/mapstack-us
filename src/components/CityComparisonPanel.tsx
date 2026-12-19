@@ -29,7 +29,7 @@ export function CityComparisonPanel({ cityIds, active, year, onRemove, onClear }
   return (
     <div data-testid="city-comparison-panel" className="rounded-lg border border-zinc-200 p-3 text-sm dark:border-zinc-800">
       <div className="mb-2 flex items-center justify-between">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-[var(--ms-muted)]">
           Comparing {cityList.length} {cityList.length === 1 ? "city" : "cities"}
         </h2>
         <button
@@ -60,7 +60,7 @@ export function CityComparisonPanel({ cityIds, active, year, onRemove, onClear }
                       type="button"
                       onClick={() => onRemove(city.id)}
                       aria-label={`Remove ${city.city}, ${city.state} from comparison`}
-                      className="text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+                      className="text-[var(--ms-muted)] hover:text-zinc-700 dark:hover:text-zinc-200"
                     >
                       ✕
                     </button>
@@ -72,7 +72,7 @@ export function CityComparisonPanel({ cityIds, active, year, onRemove, onClear }
           <tbody>
             {active.length === 0 ? (
               <tr>
-                <td colSpan={cityList.length + 1} className="py-2 text-zinc-500 dark:text-zinc-400">
+                <td colSpan={cityList.length + 1} className="py-2 text-[var(--ms-muted)]">
                   No layers active.
                 </td>
               </tr>

@@ -140,7 +140,7 @@ export function ChatPanel() {
               value={keyInput}
               onChange={(e) => setKeyInput(e.target.value)}
               placeholder={providerInfo.keyPlaceholder}
-              className="rounded border border-zinc-200 bg-transparent px-2 py-1.5 text-xs dark:border-zinc-700"
+              className="rounded border border-[var(--ms-border)] bg-[var(--ms-surface)] px-2.5 py-1.5 text-xs text-[var(--ms-ink)] placeholder:text-[var(--ms-muted)]"
             />
           </label>
           <label className="flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-300">
@@ -151,7 +151,7 @@ export function ChatPanel() {
             type="button"
             onClick={submitKey}
             disabled={!keyInput.trim()}
-            className="self-start rounded bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white disabled:cursor-not-allowed disabled:opacity-40 dark:bg-zinc-50 dark:text-zinc-900"
+            className="self-start rounded bg-[var(--ms-primary)] px-3 py-1.5 text-xs font-semibold text-[var(--ms-primary-ink)] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-zinc-50 dark:text-zinc-900"
           >
             Start chatting
           </button>
@@ -159,8 +159,8 @@ export function ChatPanel() {
       ) : (
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-zinc-500 dark:text-zinc-400">
-              Chatting with your own key. <span className="text-zinc-400 dark:text-zinc-500">({PROVIDER_BILLING_LABEL[provider]})</span>
+            <span className="text-xs text-[var(--ms-muted)]">
+              Chatting with your own key. <span className="text-[var(--ms-muted)]">({PROVIDER_BILLING_LABEL[provider]})</span>
             </span>
             <button type="button" onClick={forgetKey} className="text-xs text-zinc-500 underline hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200">
               Forget key
@@ -175,7 +175,7 @@ export function ChatPanel() {
             className="flex max-h-80 flex-col gap-2 overflow-y-auto rounded-md border border-zinc-200 p-2 dark:border-zinc-800"
           >
             {messages.length === 0 && (
-              <p className="text-xs text-zinc-400 dark:text-zinc-500">
+              <p className="text-xs text-[var(--ms-muted)]">
                 Ask about any city, dataset, or comparison -- e.g. &quot;how does Austin&apos;s violent crime rate compare to Denver&apos;s?&quot;
               </p>
             )}
@@ -204,7 +204,7 @@ export function ChatPanel() {
               </div>
             ))}
             {(status === "submitted" || status === "streaming") && (
-              <p className="text-xs text-zinc-400 dark:text-zinc-500">thinking…</p>
+              <p className="text-xs text-[var(--ms-muted)]">thinking…</p>
             )}
           </div>
 
@@ -220,12 +220,12 @@ export function ChatPanel() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about the data…"
-              className="flex-1 rounded border border-zinc-200 bg-transparent px-2 py-1.5 text-xs dark:border-zinc-700"
+              className="flex-1 rounded border border-[var(--ms-border)] bg-[var(--ms-surface)] px-2.5 py-1.5 text-xs text-[var(--ms-ink)] placeholder:text-[var(--ms-muted)]"
             />
             <button
               type="submit"
               disabled={!input.trim() || status === "streaming" || status === "submitted"}
-              className="rounded bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white disabled:cursor-not-allowed disabled:opacity-40 dark:bg-zinc-50 dark:text-zinc-900"
+              className="rounded bg-[var(--ms-primary)] px-3 py-1.5 text-xs font-semibold text-[var(--ms-primary-ink)] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-zinc-50 dark:text-zinc-900"
             >
               Send
             </button>

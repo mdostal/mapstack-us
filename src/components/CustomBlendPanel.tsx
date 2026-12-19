@@ -38,7 +38,7 @@ export function CustomBlendPanel({
 }: Props) {
   if (selected.length < 2) {
     return (
-      <p className="text-xs text-zinc-500 dark:text-zinc-400">
+      <p className="text-xs text-[var(--ms-muted)]">
         Select 2 or more layers above to blend them into a custom score.
       </p>
     );
@@ -67,7 +67,7 @@ export function CustomBlendPanel({
         const weight = weights[key] ?? DEFAULT_BLEND_WEIGHT;
         return (
           <div key={key} className="flex flex-col gap-0.5">
-            <label htmlFor={`blend-weight-${key}`} className="flex justify-between text-zinc-600 dark:text-zinc-400">
+            <label htmlFor={`blend-weight-${key}`} className="flex justify-between text-[var(--ms-neutral)]">
               <span>
                 {resolved.dataset.label}: {resolved.layer.label}
               </span>
@@ -114,11 +114,11 @@ export function CustomBlendPanel({
       </div>
 
       {!selectedCityId ? (
-        <p className="text-zinc-500 dark:text-zinc-400">
+        <p className="text-[var(--ms-muted)]">
           The toggle above already works map-wide. Click a city to see its blended value here too.
         </p>
       ) : (
-        <p className="text-zinc-600 dark:text-zinc-400">
+        <p className="text-[var(--ms-neutral)]">
           Your blend for this city:{" "}
           <b className="text-zinc-800 dark:text-zinc-100">{blendValue !== null ? blendValue.toFixed(1) : "no data"}</b>
         </p>
