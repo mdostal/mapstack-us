@@ -23,8 +23,9 @@ routing** — `distance_mi * 1.25 road-factor / 55 mph`. Unchanged from allergy-
 original method. This is NOT source-limited the way allergy/crime are — the hospital
 facility lists (`data/hospitals-*.json`, copied unchanged from allergy-locator) and the
 scoring math work for any `(lat, lon)`, so this dataset covers the **entire spine**, not
-just the original 168 — `scripts/gen_care_access.py` (ported into this repo, not just
-referenced) is re-run against the current `data/cities.json` every time the spine grows.
+just the original 168. The generator lives in allergy-locator only
+(`scripts/gen_care_access.py`); this repo reads that script's output. Re-run it
+against this spine whenever `data/cities.json` grows.
 
 ## Concern score (new to this project)
 
@@ -126,7 +127,7 @@ cities (Lubbock TX, Amarillo TX, Fargo ND, Billings MT, Rapid City SD) reflect a
 rare, centralized specialty with real, well-documented access gaps in the rural Mountain
 West/Great Plains, not missing local facilities.
 
-To reproduce: `python3 scripts/fix_hospitals_general.py && python3 scripts/gen_care_access.py`.
+To reproduce: `python3 scripts/fix_hospitals_general.py && python3 /path/to/allergy-locator/scripts/gen_care_access.py --root .`.
 `scripts/audit-dataset-directions.ts` (run via `pnpm exec tsx scripts/audit-dataset-directions.ts`)
 is the general-purpose tool that caught this — it runs every shipped dataset's real
 `getValue()` against every real city and prints the highest/lowest-concern cities per
@@ -141,10 +142,11 @@ layer, for a real-world plausibility check against real-world knowledge.
 ## Reproducing this dataset
 
 ```
-python3 scripts/gen_care_access.py
+python3 /path/to/allergy-locator/scripts/gen_care_access.py --root .
 ```
 
-Regenerates `data/care-access.json` from `data/cities.json` + the 3
-`data/hospitals-*.json` facility lists. Re-run any time the spine grows or the facility
-lists change. The facility lists themselves are copied unchanged from allergy-locator (not
+Runs allergy-locator's generator (the only copy) against this repo's `data/cities.json`
+and the 3 `data/hospitals-*.json` facility lists, and writes `data/care-access.json`.
+Re-run any time the spine grows or the facility lists change. The facility lists
+themselves are copied unchanged from allergy-locator (not
 re-sourced here) — update them there first if a facility list correction is needed.

@@ -35,7 +35,7 @@ describe("allergyDataset (ported from allergy-locator, annual-only)", () => {
     expect(result!.detail).toContain("/100");
   });
 
-  it("every comprehensive (non-grass) allergen covers the full spine -- scripts/gen_allergens.py, same as grass", () => {
+  it("every comprehensive (non-grass) allergen covers the full spine -- allergy-locator scripts/source_allergens.py, same as grass", () => {
     expect(allergensData.scores.length).toBe(allergensData.allergens.length * cities.length);
     const sampleAllergen = allergensData.allergens[0].id;
     for (const city of cities) {

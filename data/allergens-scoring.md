@@ -1,8 +1,9 @@
 # Comprehensive Allergen Scoring — Methodology (modeled, not validated)
 
 Plain-language spec for `data/allergens.json`. The model is ported verbatim
-from allergy-locator's `scripts/source_allergens.py`; this repo regenerates it
-via `scripts/gen_allergens.py` against its own `data/cities.json`, so it covers
+from allergy-locator's `scripts/source_allergens.py` (the only copy). This repo
+reads that script's output: run it with `--data-dir data` against this
+`data/cities.json`, so it covers
 the full spine, not just allergy-locator's original 168. Covers every allergen
 beyond the original 15-species author panel (`data/species-ranges.json`,
 copied unchanged) and grass's ground-truth-fit formula
@@ -89,7 +90,7 @@ that's story s6 (season-position scoring).
 ## Reproducing this dataset
 
 ```
-python3 scripts/gen_allergens.py
+python3 /path/to/allergy-locator/scripts/source_allergens.py --data-dir data
 ```
 
 Regenerates `data/allergens.json` from `data/cities.json` + `data/species-ranges.json`.
