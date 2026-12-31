@@ -18,7 +18,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test --project=chromium",
     "test:e2e:all-browsers": "playwright test",
-    "test:secrets": "node scripts/secret-scan.mjs",
+    "test:secrets": "node \"${DOSTAL_TOOLS_ROOT:-../dostal-tools}/secret-scan/secret-scan.mjs\"",
     "verify": "bash scripts/verify-all.sh"
   },
   "dependencies": {

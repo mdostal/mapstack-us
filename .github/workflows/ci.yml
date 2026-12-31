@@ -11,6 +11,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/checkout@v4
+        with:
+          repository: mdostal/dostal-tools
+          path: .dostal-tools
+          ref: main
+
       - uses: pnpm/action-setup@v4
 
       - uses: actions/setup-node@v4
@@ -27,6 +33,8 @@ jobs:
       - run: pnpm build
 
       - run: pnpm test:secrets
+        env:
+          DOSTAL_TOOLS_ROOT: .dostal-tools
 
       - run: pnpm exec playwright install --with-deps chromium
 

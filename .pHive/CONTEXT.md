@@ -75,8 +75,8 @@ of pluggable data layers — generalized from allergy-locator's two real dataset
 - `data/` — committed, build-time-baked datasets + their methodology docs.
 - `scripts/gen_crime_data.py`, `fetch_crime_agencies.py` — data-generation pipeline
   for the crime dataset (raw fetch caches are gitignored; derived JSON is committed).
-- `scripts/secret-scan.mjs` — the required CI gate (`pnpm test:secrets`) that blocks
-  any secret from landing in the repo or client bundle.
+- `pnpm test:secrets` — the required CI gate. The scanner is dostal-tools
+  `secret-scan/secret-scan.mjs` (not a copy in this repo).
 - `src/lib/db/build-database.ts`, `scripts/build-sqlite.ts` — compiles
   `public/data.sqlite` at build time (chained into `pnpm build`/`pnpm dev`,
   not an npm-style pre/post hook — see design-note.md for why).
